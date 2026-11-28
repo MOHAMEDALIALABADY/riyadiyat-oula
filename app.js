@@ -94,7 +94,8 @@ const petLevel = () => PET_LEVELS.filter(x => S.stars >= x).length - 1;
 
 /* ---------- voice (device TTS + optional parent recordings) ---------- */
 const PH = {}; // id -> text (registry of every spoken phrase)
-const ph = (id, text) => (PH[id] = text, id);
+const LANG = {}; // id -> 'en' for English phrases
+const ph = (id, text, lang) => (PH[id] = text, lang && (LANG[id] = lang), id);
 const PRAISE = [ph('praise.1', 'أَحْسَنْت!'), ph('praise.2', 'مُمْتاز!'), ph('praise.3', 'رائِع!'), ph('praise.4', 'شاطِر!')];
 ph('retry', 'حاوِلْ مَرَّةً ثانِيَة');
 ph('welcome', 'أَهْلًا! أنا غَزال. هَيّا نَلْعَبُ وَنَتَعَلَّم');
@@ -106,11 +107,12 @@ ph('trace.zero', 'الصِّفْرُ نُقْطَة. المِسِ النُّقْ
 ph('cards.next', 'اضْغَطْ على السَّهْمِ لِلْبِطاقَةِ التّالِيَة');
 for (let n = 0; n <= 10; n++) ph('n.' + n, WORDS[n]);
 
-let voices = [], arVoice = null;
+let voices = [], arVoice = null, enVoice = null;
 const loadVoices = () => {
   if (!('speechSynthesis' in window)) return;
   voices = speechSynthesis.getVoices();
   arVoice = voices.find(v => /^ar[-_]SA/i.test(v.lang)) || voices.find(v => /^ar/i.test(v.lang)) || null;
+  enVoice = voices.find(v => /^en[-_]US/i.test(v.lang) && /google|samantha|female/i.test(v.name)) || voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
 };
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
@@ -129,8 +131,9 @@ function say(id, opts = {}) {
     }
     if (!('speechSynthesis' in window)) return setTimeout(end, 300);
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ar-SA'; if (arVoice) u.voice = arVoice;
-    u.rate = opts.rate || S.rate; u.pitch = 1.08; u.volume = S.voice / 100;
+    const en = LANG[id] === 'en';
+    if (en) { u.lang = 'en-US'; if (enVoice) u.voice = enVoice; } else { u.lang = 'ar-SA'; if (arVoice) u.voice = arVoice; }
+    u.rate = opts.rate || (en ? Math.min(S.rate, .8) : S.rate); u.pitch = 1.08; u.volume = S.voice / 100;
     let done = false; const fin = () => { if (!done) { done = true; end(); } };
     u.onend = fin; u.onerror = fin;
     setTimeout(fin, 1200 + text.length * 140);
@@ -233,7 +236,7 @@ const PAT_TOK = { r: () => SHAPES.circle(COLORS.red), b: () => SHAPES.square(COL
 function patVis(seq) { return `<div style="display:flex;gap:3px">${seq.map(t => PAT_TOK[t]().replace('<svg', '<svg width="30" height="30"')).join('')}</div>`; }
 function rowsVis(a, na, b, nb) { return `<div style="font-size:36px;line-height:1.2">${a.repeat(na)}</div><div style="width:70%;height:2px;background:var(--line)"></div><div style="font-size:36px;line-height:1.2">${b.repeat(nb)}</div>`; }
 
-const LESSONS = [
+const MATH_LESSONS = [
   { id: '1-1', u: 1, t: 'التصنيف وفق خاصية واحدة', p: '٨–٩', cards: ['vocab.sort'], acts: ['sort.color', 'sort.shape', 'sort.size', 'sort.color', 'sort.shape'], ch: 'sort.color3' },
   { id: '1-2', u: 1, t: 'أحلّ المسألة: أمثّلها', p: '١٠–١١', acts: ['sort.produce', 'sort.shape', 'sort.produce', 'sort.size'], ch: 'sort.color3' },
   { id: '1-3', u: 1, t: 'التصنيف وفق أكثر من خاصية', p: '١٢–١٣', acts: ['sort.two', 'sort.two', 'sort.two', 'sort.two'], ch: 'sort.twosize' },
@@ -264,8 +267,10 @@ const LESSONS = [
   { id: '4-8', u: 4, t: 'العدد الترتيبي', p: '٨٢–٨٣', cards: ['vocab.ordinal'], acts: ['ordinal.5', 'ordinal.6', 'ordinal.8', 'ordinal.8'], ch: 'ordinal.10' },
   { id: 'u4', u: 4, t: 'تحدّي الوحدة الرابعة', p: '٧٤–٧٥ و ٨٤–٨٧', challenge: true, acts: ['count.9', 'write.8', 'build.7', 'cmp.mix10', 'order.missing', 'ordinal.10', 'listen.digit.10', 'pattern.abb'] },
 ];
-const UNITS = { 1: { t: 'الوحدة ١: المقارنة والتصنيف', p: 'ص ٦–٢٣', cls: 'u1' }, 2: { t: 'الوحدة ٢: الأعداد حتى ٥', p: 'ص ٢٤–٤٣', cls: 'u2' }, 3: { t: 'الوحدة ٣: الموقع والنمط', p: 'ص ٤٤–٦٣', cls: 'u3' }, 4: { t: 'الوحدة ٤: الأعداد حتى ١٠', p: 'ص ٦٤–٨٧', cls: 'u4' } };
+const MATH_UNITS = { 1: { t: 'الوحدة ١: المقارنة والتصنيف', p: 'ص ٦–٢٣', cls: 'u1' }, 2: { t: 'الوحدة ٢: الأعداد حتى ٥', p: 'ص ٢٤–٤٣', cls: 'u2' }, 3: { t: 'الوحدة ٣: الموقع والنمط', p: 'ص ٤٤–٦٣', cls: 'u3' }, 4: { t: 'الوحدة ٤: الأعداد حتى ١٠', p: 'ص ٦٤–٨٧', cls: 'u4' } };
+let LESSONS = MATH_LESSONS, UNITS = MATH_UNITS;
 const SKILL_NAME = s => {
+  if (s.startsWith('en:')) return EN_SKILL_NAME(s.slice(3));
   const [a, b, c] = s.split('.');
   const m = { 'sort.color': 'التصنيف حسب اللون', 'sort.shape': 'التصنيف حسب الشكل', 'sort.size': 'التصنيف حسب الحجم', 'sort.produce': 'تمثيل التصنيف', 'sort.two': 'التصنيف بخاصيتين', 'sort.color3': 'تصنيف بثلاث سلال', 'sort.twosize': 'لون وحجم', 'cmp.equal': 'يساوي', 'cmp.more': 'أكثر من', 'cmp.less': 'أقل من', 'cmp.equalbig': 'يساوي (أعداد أكبر)', 'cmp.mixbig': 'أكثر/أقل (أعداد أكبر)', 'listen.equal': 'كلمة يساوي', 'listen.more': 'كلمة أكثر من', 'listen.less': 'كلمة أقل من', numcmp: 'مقارنة عددين', numcmp10: 'مقارنة عددين حتى ١٠', 'cmp.mix10': 'مقارنة مجموعات حتى ١٠', 'where.ab': 'فوق وتحت', 'where.ab4': 'فوق وتحت (أصعب)', 'where.stack': 'أعلى وأوسط وأسفل', 'where.stack4': 'أعلى وأسفل (٤ أشياء)', 'where.line': 'قبل وبعد', 'where.line5': 'قبل وبعد (صف أطول)', 'pattern.ab': 'نمط أ ب', 'pattern.aab': 'نمط أ أ ب', 'pattern.abb': 'نمط أ ب ب', 'pattern.abc': 'نمط أ ب ج', 'pattern.next': 'إكمال النمط', 'pattern.create': 'إنشاء نمط', 'pattern.create3': 'إنشاء نمط من ٣', 'pattern.translate': 'عرض النمط بطريقة أخرى', 'order.tap': 'ترتيب الأعداد', 'order.tap6': 'ترتيب ٦ أعداد', 'order.missing': 'العدد المفقود' };
   if (m[s]) return m[s];
@@ -288,8 +293,9 @@ function srRecord(skill, ok) {
   if (ok) r.box = Math.min(5, r.box + 1); else { r.box = 1; r.wrong++; }
   r.due = S.session + GAP[r.box];
 }
+const subjOf = k => k.startsWith('en:') ? 'en' : 'math';
 function srPick(n, exclude = []) {
-  const ids = Object.keys(S.sr).filter(k => !exclude.includes(k));
+  const ids = Object.keys(S.sr).filter(k => !exclude.includes(k) && subjOf(k) === (S.subject || 'math'));
   if (!ids.length) return [];
   const scored = ids.map(k => { const r = S.sr[k]; const overdue = S.session - r.due; return { k, w: (overdue >= 0 ? 10 + overdue : 0) + (6 - r.box) ** 2 + r.wrong * 2 + Math.random() * 3 }; });
   scored.sort((a, b) => b.w - a.w);
@@ -310,9 +316,17 @@ function goHome() {
   $('#starCount').textContent = AR(S.stars);
   $('#petMini').innerHTML = gazelle(petLevel());
   const box = $('#homeScroll'); box.innerHTML = '';
-  const hello = el('div', 'hello', `<div style="width:92px;flex:none">${gazelle(petLevel())}</div><div><h1>رياضيات أولى</h1><div class="sub">الصف الأول، الفصل الدراسي الأول</div></div>`);
+  const SB = SUBJECTS[S.subject || 'math'];
+  const hello = el('div', 'hello', `<div style="width:92px;flex:none">${gazelle(petLevel())}</div><div><h1>${SB.title}</h1><div class="sub">${SB.sub}</div></div>`);
   box.append(hello);
-  const anyDone = Object.keys(S.sr).length > 0;
+  const seg = el('div', 'seg');
+  Object.entries(SUBJECTS).forEach(([k, v]) => {
+    const b = el('button', 'segb' + (k === (S.subject || 'math') ? ' on' : ''), `<span class="si">${v.icon}</span>${v.name}`);
+    b.onclick = () => { fx('tap'); setSubject(k); save(); goHome(); say('subj.' + k); };
+    seg.append(b);
+  });
+  box.append(seg);
+  const anyDone = Object.keys(S.sr).some(k => subjOf(k) === (S.subject || 'math'));
   const quick = el('div', 'quick');
   const cb = el('button', 'qbtn', icon('cards') + 'بطاقاتي'); cb.onclick = () => { fx('tap'); playCards(); };
   const rb = el('button', 'qbtn', icon('loop') + 'مراجعة'); rb.disabled = !anyDone; rb.onclick = () => { fx('tap'); startReview(); };
@@ -326,7 +340,7 @@ function goHome() {
       const s = lessonState(i);
       const b = el('button', 'les' + (L.challenge ? ' ch' : '') + (s.open ? '' : ' lock'));
       if (s.open && !s.done && !nextMarked) { b.classList.add('next'); nextMarked = true; }
-      b.innerHTML = `<div class="num">${L.challenge ? '★' : AR(L.id)}</div><div><div class="t">${L.t}</div><div class="pg">صفحة ${L.p} في الكتاب</div></div>
+      b.innerHTML = `<div class="num">${L.challenge ? '★' : L.n || AR(L.id)}</div><div><div class="t"${L.en ? ' dir="ltr" style="text-align:right"' : ''}>${L.t}</div>${L.ta ? `<div class="pg" style="color:var(--ink)">${L.ta}</div>` : ''}<div class="pg">صفحة ${L.p} في الكتاب</div></div>
         <div class="stars">${[1, 2, 3].map(k => star(k <= s.stars)).join('')}</div><svg class="lk" viewBox="0 0 24 24"><use href="#i-lock"/></svg>`;
       b.setAttribute('aria-label', `${L.t}، صفحة ${L.p}`);
       b.onclick = () => { if (!s.open) { fx('bad'); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); say('lock'); return; } fx('tap'); startLesson(i); };
@@ -334,7 +348,7 @@ function goHome() {
     });
     box.append(g);
   });
-  box.append(el('p', 'note', 'الدروس تنفتح بالترتيب. كل درس مكتوب عليه صفحاته في كتاب الطالب (طبعة ١٤٤٤هـ).'));
+  box.append(el('p', 'note', SB.note));
   const nx = box.querySelector('.next'); if (nx) setTimeout(() => nx.scrollIntoView({ block: 'center', behavior: 'smooth' }), 200);
 }
 ph('lock', 'هذا الدَّرْسُ مُقْفَل. أَكْمِلِ الدَّرْسَ الّذي قَبْلَه');
@@ -356,7 +370,7 @@ function startLesson(i) {
 function startReview() { const ks = srPick(6); runSession({ lesson: null, queue: ks.map(k => ({ skill: k, review: true })) }); }
 function playCards() {
   const all = []; LESSONS.forEach((L, i) => { if (lessonState(i).done || S.unlockAll) (L.cards || []).forEach(c => all.push(c)); });
-  const list = all.length ? all : ['vocab.sort'];
+  const list = all.length ? all : [LESSONS.find(L => L.cards).cards[0]];
   runSession({ lesson: null, cardsOnly: true, queue: [{ type: 'cards', cards: list }] });
 }
 function runSession(s) {
@@ -456,6 +470,7 @@ const hit = (t, x, y) => { const r = t.getBoundingClientRect(); return x >= r.le
 
 /* ---------- activity factory ---------- */
 function makeActivity(skill) {
+  if (skill.startsWith('en:')) return makeEn(skill.slice(3));
   const [a, b, c] = skill.split('.');
   if (a === 'sort') return (st, api) => actSort(st, b, api);
   if (a === 'cmp') return (st, api) => actPair(st, b, api);
@@ -483,7 +498,12 @@ ph('sort.two', 'ضَعْ ما يُشْبِهُ هذا الشَّكْلَ تَم�
 ph('sort.twosize', 'ضَعْ ما يُشْبِهُ هذا تَمامًا، في اللَّوْنِ والحَجْم، في سَلَّةِ الصَّح');
 function actSort(stage, by, api) {
   let bins = [], items = [], prompt = 'sort.' + by;
-  if (by === 'color' || by === 'color3') {
+  if (by === 'lettype') {
+    prompt = 'en.lettype';
+    bins = [{ key: 'short', html: linesIcon(16, 26) + '<small>short</small>' }, { key: 'tall', html: linesIcon(6, 26) + '<small>tall</small>' }, { key: 'tail', html: linesIcon(16, 36) + '<small>tail</small>' }];
+    const pickT = t => shuffle(ABC.filter(c => LETTER_TYPE(c) === t)).slice(0, 2);
+    ['short', 'tall', 'tail'].forEach(t => pickT(t).forEach(c => items.push({ key: t, html: `<span dir="ltr" style="${EN_FONT};font-size:46px;font-weight:600">${c}</span>` })));
+  } else if (by === 'color' || by === 'color3') {
     prompt = 'sort.color';
     const cols = shuffle(Object.keys(COLORS)).slice(0, by === 'color3' ? 3 : 2);
     bins = cols.map(c => ({ key: c, html: `<span style="width:46px;height:46px;border-radius:23px;background:${COLORS[c]};display:block;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)"></span>` }));
@@ -707,15 +727,20 @@ function arrowHeads(pts) {
   });
   return out.join('');
 }
+function glyphInfo(d) {
+  if (typeof d === 'number') return { label: AR(d), word: WORDS[d], sayId: 'n.' + d };
+  return { label: d, word: EN_LETTER_WORD[d.toLowerCase()], sayId: 'en.l.' + d, lines: true, en: true };
+}
 function actTrace(stage, d, stages, api) {
   let m = 0, si = 0, k = 0;
-  const strokes = TPL[d];
+  const strokes = TPL[d], G = glyphInfo(d);
   const first = stages[0] === 3 ? 'trace.free' : 'trace.start';
-  askBar(stage, d === 0 ? 'trace.zero' : first, d === 0 ? 'الصفر نقطة: المس النقطة' : stages[0] === 3 ? 'اكتب الرقم ' + AR(d) + ' وحدك' : 'ابدأ من النقطة الحمراء');
+  askBar(stage, d === 0 ? 'trace.zero' : first, d === 0 ? 'الصفر نقطة: المس النقطة' : stages[0] === 3 ? 'اكتب الرقم ' + AR(d) + ' وحدك' : G.en ? 'ابدأ من النقطة الحمراء، واكتب الحرف على الأسطر' : 'ابدأ من النقطة الحمراء');
+  if (G.en) setTimeout(() => say(G.sayId), 2600);
   const area = el('div', 'area'); stage.append(area);
   const wrap = el('div', 'tracewrap'); area.append(wrap);
-  const model = el('div', 'model', `<div class="d">${AR(d)}</div><div class="w">${WORDS[d]}</div><div class="steps">${stages.map(() => '<i></i>').join('')}</div>`);
-  model.onclick = () => say('n.' + d);
+  const model = el('div', 'model', `<div class="d"${G.en ? ' dir="ltr" style="font-family:-apple-system,Roboto,sans-serif"' : ''}>${G.label}</div><div class="w"${G.en ? ' dir="ltr"' : ''}>${G.word}</div><div class="steps">${stages.map(() => '<i></i>').join('')}</div>`);
+  model.onclick = () => say(G.sayId);
   const tb = el('div', 'tbox'); wrap.append(tb, model);
   const guide = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); guide.setAttribute('viewBox', '0 0 100 100');
   const cv = document.createElement('canvas'); tb.append(guide, cv);
@@ -725,7 +750,7 @@ function actTrace(stage, d, stages, api) {
   const fit = () => { const r = tb.getBoundingClientRect(); const W = r.width; const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = W * dpr; ctx = cv.getContext('2d'); ctx.setTransform(dpr * W / 100, 0, 0, dpr * W / 100, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; ink(); };
   const drawGuide = () => {
     const sNo = stages[si];
-    let g = '';
+    let g = G.lines ? `<g stroke-linecap="round"><path d="M4 ${GL.T}H96" stroke="#C9D7F2" stroke-width=".8"/><path d="M4 ${GL.M}H96" stroke="#C9D7F2" stroke-width=".8" stroke-dasharray="2 2"/><path d="M4 ${GL.B}H96" stroke="#F2A3A3" stroke-width="1.1"/><path d="M4 ${GL.D}H96" stroke="#C9D7F2" stroke-width=".8"/></g>` : '';
     strokes.forEach((tp, i) => {
       if (tp.length === 1) { g += `<circle cx="${tp[0][0]}" cy="${tp[0][1]}" r="4.6" fill="${sNo === 3 ? 'none' : i === k ? '#EF6B6B' : '#D1D1D6'}"/>`; return; }
       const path = 'M' + tp.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
@@ -1071,19 +1096,370 @@ function actOrdinal(stage, n, api) {
   area.append(el('div', 'note', 'الأول هو الأقرب إلى الطعام'));
 }
 
+/* =====================================================================
+   ENGLISH — We Can! 1, Student's Book Part 1 (pages 2–50)
+   ===================================================================== */
+/* letters: four-line handwriting, stroke order as in the book (numbered strokes / arrows) */
+const GL = { T: 15, M: 40, B: 65, D: 88 };
+function seg(pts, step = 1.5) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b] = [pts[i], pts[i + 1]]; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let j = 0; j < n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]);
+  }
+  out.push(pts[pts.length - 1]); return out;
+}
+function arcP(cx, cy, rx, ry, a0, a1) {
+  const n = Math.max(4, Math.ceil(Math.abs(a1 - a0) / 5)), out = [];
+  for (let j = 0; j <= n; j++) { const a = (a0 + (a1 - a0) * j / n) * Math.PI / 180; out.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+  return out;
+}
+const jn = (...p) => p.flat();
+(() => {
+  const { T, M, B, D } = GL;
+  const L = {
+    A: [seg([[50, T], [32, B]]), seg([[50, T], [68, B]]), seg([[39, 48], [61, 48]])],
+    B: [seg([[36, T], [36, B]]), jn(seg([[36, T], [50, T]]), arcP(50, 27.5, 12, 12.5, -90, 90), seg([[50, M], [36, M]])), jn(seg([[36, M], [52, M]]), arcP(52, 52.5, 13, 12.5, -90, 90), seg([[52, B], [36, B]]))],
+    C: [arcP(52, 40, 18, 25, -40, -320)],
+    D: [seg([[36, T], [36, B]]), jn(seg([[36, T], [44, T]]), arcP(44, 40, 20, 25, -90, 90), seg([[44, B], [36, B]]))],
+    E: [seg([[37, T], [37, B]]), seg([[37, T], [63, T]]), seg([[37, M], [58, M]]), seg([[37, B], [63, B]])],
+    F: [seg([[38, T], [38, B]]), seg([[38, T], [63, T]]), seg([[38, M], [58, M]])],
+    G: [arcP(52, 40, 18, 25, -40, -360), seg([[57, 42], [70, 42]])],
+    H: [seg([[34, T], [34, B]]), seg([[66, T], [66, B]]), seg([[34, M], [66, M]])],
+    I: [seg([[50, T], [50, B]])],
+    J: [jn(seg([[60, T], [60, 53]]), arcP(48, 53, 12, 12, 0, 180))],
+    K: [seg([[36, T], [36, B]]), seg([[64, T], [36, 44]]), seg([[45, 37], [65, B]])],
+    L: [seg([[37, T], [37, B], [63, B]])],
+    M: [seg([[31, T], [31, B]]), seg([[31, T], [50, 50], [69, T], [69, B]])],
+    N: [seg([[34, T], [34, B]]), seg([[34, T], [66, B], [66, T]])],
+    O: [arcP(50, 40, 19, 25, -90, -450)],
+    P: [seg([[37, T], [37, B]]), jn(seg([[37, T], [52, T]]), arcP(52, 28, 12, 13, -90, 90), seg([[52, 41], [37, 41]]))],
+    Q: [arcP(50, 40, 19, 25, -90, -450), seg([[54, 52], [69, 68]])],
+    R: [seg([[37, T], [37, B]]), jn(seg([[37, T], [52, T]]), arcP(52, 28, 12, 13, -90, 90), seg([[52, 41], [37, 41]])), seg([[50, 41], [65, B]])],
+    S: [spline([[65, 21], [57, 15], [44, 15], [36, 22], [39, 33], [50, 40], [61, 46], [64, 57], [56, 65], [43, 65], [35, 59]])],
+    T: [seg([[50, T], [50, B]]), seg([[34, T], [66, T]])],
+    U: [jn(seg([[34, T], [34, 49]]), arcP(50, 49, 16, 16, 180, 0), seg([[66, 49], [66, T]]))],
+    V: [seg([[32, T], [50, B], [68, T]])],
+    W: [seg([[27, T], [38, B], [50, 28], [62, B], [73, T]])],
+    X: [seg([[34, T], [66, B]]), seg([[66, T], [34, B]])],
+    Y: [seg([[33, T], [50, 42]]), seg([[67, T], [50, 42], [50, B]])],
+    Z: [seg([[34, T], [66, T], [34, B], [66, B]])],
+    a: [arcP(49, 52.5, 12, 12.5, -20, -340), seg([[61, M], [61, B]])],
+    b: [seg([[38, T], [38, B]]), arcP(50, 52.5, 12, 12.5, 180, 540)],
+    c: [arcP(52, 52.5, 12, 12.5, -40, -320)],
+    d: [arcP(49, 52.5, 12, 12.5, -20, -340), seg([[61, T], [61, B]])],
+    e: [jn(seg([[38, 53], [62, 53]]), arcP(50, 52.5, 12, 12.5, 0, -320))],
+    f: [spline([[62, 19], [56, 15], [49, 17], [46, 26], [46, B]]), seg([[37, M], [57, M]])],
+    g: [arcP(49, 52.5, 12, 12.5, -20, -340), spline([[61, M], [61, 60], [61, 78], [55, 87], [43, 86]])],
+    h: [seg([[38, T], [38, B]]), spline([[38, 51], [43, 42], [52, 40], [60, 45], [61, B]])],
+    i: [seg([[50, M], [50, B]]), [[50, 29]]],
+    j: [spline([[55, M], [55, 62], [55, 80], [49, 88], [40, 85]]), [[55, 29]]],
+    k: [seg([[38, T], [38, B]]), seg([[60, M], [38, 55]]), seg([[45, 50], [62, B]])],
+    l: [seg([[50, T], [50, B]])],
+    m: [seg([[33, M], [33, B]]), spline([[33, 50], [37, 42], [44, 41], [50, 46], [50, B]]), spline([[50, 50], [54, 42], [61, 41], [67, 46], [67, B]])],
+    n: [seg([[38, M], [38, B]]), spline([[38, 51], [43, 42], [52, 40], [60, 45], [61, B]])],
+    o: [arcP(50, 52.5, 12, 12.5, -90, -450)],
+    p: [seg([[38, M], [38, D]]), arcP(50, 52.5, 12, 12.5, 180, 540)],
+    q: [arcP(49, 52.5, 12, 12.5, -20, -340), seg([[61, M], [61, D]])],
+    r: [seg([[41, M], [41, B]]), spline([[41, 51], [46, 43], [53, 40], [60, 42]])],
+    s: [spline([[60, 43], [54, 40], [44, 40], [39, 45], [45, 51], [55, 54], [61, 59], [56, 65], [44, 65], [38, 61]])],
+    t: [spline([[50, 22], [50, 45], [50, 60], [55, 65], [60, 64]]), seg([[40, M], [60, M]])],
+    u: [spline([[38, M], [38, 56], [43, 64], [52, 65], [61, 58]]), seg([[61, M], [61, B]])],
+    v: [seg([[36, M], [50, B], [64, M]])],
+    w: [seg([[29, M], [39, B], [50, 45], [61, B], [71, M]])],
+    x: [seg([[38, M], [62, B]]), seg([[62, M], [38, B]])],
+    y: [seg([[36, M], [50, B]]), seg([[64, M], [42, D]])],
+    z: [seg([[38, M], [62, M], [38, B], [62, B]])],
+  };
+  for (const k in L) TPL[k] = L[k];
+})();
+const LETTER_NAME = { a: 'ay', b: 'bee', c: 'see', d: 'dee', e: 'ee', f: 'ef', g: 'jee', h: 'aitch', i: 'eye', j: 'jay', k: 'kay', l: 'el', m: 'em', n: 'en', o: 'oh', p: 'pee', q: 'cue', r: 'ar', s: 'ess', t: 'tee', u: 'you', v: 'vee', w: 'double you', x: 'ex', y: 'why', z: 'zee' };
+const EN_LETTER_WORD = { a: 'apple', b: 'bear', c: 'cow', d: 'duck', e: 'egg', f: 'fish', g: 'goat', h: 'hat', i: 'ink', j: 'jet', k: 'kiwi', l: 'lion', m: 'monkey', n: 'nest', o: 'octopus', p: 'pen', q: 'quilt', r: 'rabbit', s: 'sun', t: 'tiger', u: 'umbrella', v: 'vase', w: 'wolf', x: 'fox', y: 'yard', z: 'zebra' };
+const ABC = 'abcdefghijklmnopqrstuvwxyz'.split('');
+ABC.forEach(c => { ph('en.l.' + c.toUpperCase(), `${LETTER_NAME[c]}. ${LETTER_NAME[c]} for ${EN_LETTER_WORD[c]}.`, 'en'); ph('en.l.' + c, `small ${LETTER_NAME[c]}. ${LETTER_NAME[c]} for ${EN_LETTER_WORD[c]}.`, 'en'); ph('en.ln.' + c, LETTER_NAME[c] + '.', 'en'); });
+
+/* pictures */
+const swatch = c => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="2"/></svg>`;
+const ESHAPE = {
+  square: `<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="3" fill="#5B9BEF"/></svg>`,
+  triangle: `<svg viewBox="0 0 64 64"><path d="M32 8 L58 54 H6Z" fill="#4FC489"/></svg>`,
+  rectangle: `<svg viewBox="0 0 64 64"><rect x="4" y="18" width="56" height="30" rx="3" fill="#F7A14A"/></svg>`,
+  circle: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#EF6B6B"/></svg>`,
+  diamond: `<svg viewBox="0 0 64 64"><path d="M32 4 L54 32 L32 60 L10 32Z" fill="#A78BFA"/></svg>`,
+  star: `<svg viewBox="0 0 64 64"><path d="M32 5l8 17 18 2-13 12 4 18-17-9-17 9 4-18L6 24l18-2z" fill="#F6C945"/></svg>`,
+};
+const EPIC = {
+  eraser: `<svg viewBox="0 0 64 64"><g transform="rotate(-20 32 32)"><rect x="8" y="22" width="48" height="22" rx="4" fill="#F59EB3"/><rect x="8" y="22" width="16" height="22" rx="4" fill="#5B9BEF"/></g></svg>`,
+  quilt: `<svg viewBox="0 0 64 64">${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${8 + c * 16}" y="${8 + r * 16}" width="16" height="16" fill="${['#EF6B6B', '#F6C945', '#5B9BEF', '#4FC489'][(r + c * 2) % 4]}" stroke="#fff" stroke-width="2"/>`).join('')).join('')}</svg>`,
+};
+/* vocabulary: [id, English, Arabic meaning, picture, group] — words and pages from the book */
+const ECOL = { red: '#EF4444', orange: '#F7941D', yellow: '#FACC15', green: '#22C55E', blue: '#3B82F6', purple: '#8B5CF6', pink: '#F472B6', white: '#FFFFFF', black: '#1F2937', brown: '#92400E' };
+const VOCAB = [
+  ['welcome', 'Welcome!', 'أَهْلًا وَسَهْلًا', '🤗', 'class'], ['bags', 'Put your bags away.', 'ضَعوا حَقائِبَكُم جانِبًا', '🎒', 'class'],
+  ['pencils', 'Take out your pencils.', 'أَخْرِجوا أَقْلامَكُم', '✏️', 'class'], ['books', 'Take out your books.', 'أَخْرِجوا كُتُبَكُم', '📚', 'class'],
+  ['seat', 'Please take a seat.', 'تَفَضَّلِ اجْلِس', '🪑', 'class'], ['window', 'Please open the window.', 'افْتَحِ النّافِذَةَ مِن فَضْلِك', '🪟', 'class'],
+  ['okay', 'Okay.', 'حَسَنًا', '👌', 'class'], ['thankyou', 'Thank you.', 'شُكْرًا لَك', '🙏', 'class'], ['yourewelcome', "You're welcome.", 'عَفْوًا', '😊', 'class'],
+  ['hello', 'Hello.', 'مَرْحَبًا', '👋', 'greet'], ['hi', 'Hi.', 'أَهْلًا', '🙋', 'greet'], ['whatsname', "What's your name?", 'ما اسْمُك؟', '❓', 'greet'],
+  ['myname', "My name's Labeeb.", 'اسْمي لَبيب', '🧒', 'greet'], ['howareyou', 'How are you?', 'كَيْفَ حالُك؟', '🤔', 'greet'],
+  ['fine', "I'm fine, thank you.", 'أَنا بِخَيْر، شُكْرًا', '😄', 'greet'], ['goodbye', 'Good-bye.', 'مَعَ السَّلامَة', '🖐️', 'greet'], ['seeyou', 'See you again.', 'أَراكَ مَرَّةً أُخْرى', '🔜', 'greet'],
+  ...Object.keys(ECOL).map(c => [c, c, { red: 'أَحْمَر', orange: 'بُرْتُقالِيّ', yellow: 'أَصْفَر', green: 'أَخْضَر', blue: 'أَزْرَق', purple: 'بَنَفْسَجِيّ', pink: 'وَرْدِيّ', white: 'أَبْيَض', black: 'أَسْوَد', brown: 'بُنِّيّ' }[c], 'col:' + c, 'color']),
+  ['closeeyes', 'Close your eyes!', 'أَغْمِضْ عَيْنَيْك', '😌', 'action'], ['openeyes', 'Open your eyes!', 'افْتَحْ عَيْنَيْك', '😳', 'action'],
+  ['raisehands', 'Raise your hands!', 'ارْفَعْ يَدَيْك', '🙌', 'action'], ['clap', 'Clap your hands!', 'صَفِّقْ بِيَدَيْك', '👏', 'action'],
+  ['head', 'head', 'رَأْس', '🧑', 'body'], ['shoulders', 'shoulders', 'كَتِفان', '🤷', 'body'], ['knees', 'knees', 'رُكْبَتان', '🦵', 'body'], ['toes', 'toes', 'أَصابِعُ القَدَم', '🦶', 'body'],
+  ['eyes', 'eyes', 'عَيْنان', '👀', 'body'], ['ears', 'ears', 'أُذُنان', '👂', 'body'], ['mouth', 'mouth', 'فَم', '👄', 'body'], ['nose', 'nose', 'أَنْف', '👃', 'body'],
+  ['standup', 'Please stand up.', 'قِفْ مِن فَضْلِك', '🧍', 'instr'], ['front', 'Please come to the front.', 'تَعالَ إلى الأَمام', '🧑‍🏫', 'instr'],
+  ['makeline', 'Please make a line.', 'اصْنَعوا صَفًّا', '🚶‍♂️🚶🚶‍♀️', 'instr'], ['makecircle', 'Please make a circle.', 'اصْنَعوا دائِرَة', '⭕', 'instr'],
+  ['goback', 'Please go back to your seat.', 'ارْجِعْ إلى مَقْعَدِك', '🔙', 'instr'], ['sitdown', 'Please sit down.', 'اجْلِسْ مِن فَضْلِك', '🧎', 'instr'],
+  ['thisis', 'This is my brother, Jack.', 'هذا أَخي جاك', '👦👈', 'intro'], ['nice', 'Nice to meet you.', 'تَشَرَّفْتُ بِمَعْرِفَتِك', '🤝', 'intro'], ['nicetoo', 'Nice to meet you, too.', 'وَأَنا أَيْضًا تَشَرَّفْت', '😊🤝', 'intro'],
+  ['grandpa', 'Grandpa', 'جَدّ', '👴', 'family'], ['grandma', 'Grandma', 'جَدَّة', '👵', 'family'], ['dad', 'Dad', 'أَب', '👨', 'family'], ['mom', 'Mom', 'أُمّ', '👩', 'family'], ['brother', 'brother', 'أَخ', '👦', 'family'], ['sister', 'sister', 'أُخْت', '👧', 'family'],
+  ['howold', 'How old are you?', 'كَمْ عُمْرُك؟', '🎂', 'age'], ['seven', "I'm seven years old.", 'عُمْري سَبْعُ سَنَوات', '7️⃣', 'age'],
+  ...['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].map((w, i) => ['n' + (i + 1), w, WORDS[i + 1], 'num:' + (i + 1), 'num']),
+  ...Object.keys(ESHAPE).map(k => [k, k, { square: 'مُرَبَّع', triangle: 'مُثَلَّث', rectangle: 'مُسْتَطيل', circle: 'دائِرَة', diamond: 'مُعَيَّن', star: 'نَجْمَة' }[k], 'shape:' + k, 'shape']),
+  ['whatsthis', "What's this?", 'ما هذا؟', '👉❓', 'this'], ['itsapencil', "It's a pencil.", 'إِنَّهُ قَلَمُ رَصاص', '✏️', 'this'],
+  ['pencil', 'pencil', 'قَلَمُ رَصاص', '✏️', 'obj'], ['notebook', 'notebook', 'دَفْتَر', '📓', 'obj'], ['book', 'book', 'كِتاب', '📕', 'obj'], ['eraser', 'eraser', 'مِمْحاة', 'pic:eraser', 'obj'],
+  ['orangefruit', 'orange', 'بُرْتُقالَة', '🍊', 'obj'], ['pen', 'pen', 'قَلَمُ حِبْر', '🖊️', 'obj'],
+  ['apple', 'apple', 'تُفّاحَة', '🍎', 'abc'], ['bear', 'bear', 'دُبّ', '🐻', 'abc'], ['cow', 'cow', 'بَقَرَة', '🐄', 'abc'], ['duck', 'duck', 'بَطَّة', '🦆', 'abc'], ['egg', 'egg', 'بَيْضَة', '🥚', 'abc'],
+  ['fish', 'fish', 'سَمَكَة', '🐟', 'abc'], ['goat', 'goat', 'ماعِز', '🐐', 'abc'], ['hat', 'hat', 'قُبَّعَة', '👒', 'abc'], ['ink', 'ink', 'حِبْر', '🖋️', 'abc'], ['jet', 'jet', 'طائِرَةٌ نَفّاثَة', '✈️', 'abc'],
+  ['kiwi', 'kiwi', 'كيوي', '🥝', 'abc'], ['lion', 'lion', 'أَسَد', '🦁', 'abc'], ['monkey', 'monkey', 'قِرْد', '🐒', 'abc'], ['nest', 'nest', 'عُشّ', '🪺', 'abc'], ['octopus', 'octopus', 'أُخْطُبوط', '🐙', 'abc'],
+  ['quilt', 'quilt', 'لِحاف', 'pic:quilt', 'abc'], ['rabbit', 'rabbit', 'أَرْنَب', '🐇', 'abc'], ['sun', 'sun', 'شَمْس', '☀️', 'abc'], ['tiger', 'tiger', 'نَمِر', '🐯', 'abc'], ['umbrella', 'umbrella', 'مِظَلَّة', '☂️', 'abc'],
+  ['vase', 'vase', 'مَزْهَرِيَّة', '🏺', 'abc'], ['wolf', 'wolf', 'ذِئْب', '🐺', 'abc'], ['fox', 'fox', 'ثَعْلَب', '🦊', 'abc'], ['yard', 'yard', 'فِناءُ البَيْت', '🏡', 'abc'], ['zebra', 'zebra', 'حِمارٌ وَحْشِيّ', '🦓', 'abc'],
+];
+const EV = {}; VOCAB.forEach(([id, en, ar, pic, g]) => { EV[id] = { id, en, ar, pic, g }; ph('en.w.' + id, en, 'en'); ph('en.a.' + id, ar); });
+const LETTER_VOCAB = ABC.map(c => EN_LETTER_WORD[c] === 'pen' ? 'pen' : EN_LETTER_WORD[c]);
+function picHtml(p, size = 56) {
+  if (p.startsWith('col:')) return swatch(ECOL[p.slice(4)]).replace('<svg', `<svg width="${size}" height="${size}"`);
+  if (p.startsWith('shape:')) return ESHAPE[p.slice(6)].replace('<svg', `<svg width="${size}" height="${size}"`);
+  if (p.startsWith('pic:')) return EPIC[p.slice(4)].replace('<svg', `<svg width="${size}" height="${size}"`);
+  if (p.startsWith('num:')) { const n = +p.slice(4); return `<span style="display:flex;flex-direction:column;align-items:center;gap:2px"><b style="font-size:${size * .7}px;line-height:1;color:var(--blue);font-family:-apple-system,Roboto,sans-serif">${n}</b><span style="font-size:${Math.max(12, size * .26)}px;line-height:1.1;max-width:${size * 2.2}px">${'🐪'.repeat(n)}</span></span>`; }
+  return `<span style="font-size:${size}px;line-height:1.1">${p}</span>`;
+}
+VOCAB.forEach(([id]) => { const v = EV[id]; CARDS['en:' + id] = { en: true, word: v.en, mean: v.ar.replace(/[ً-ْ]/g, ''), say: 'en.w.' + id, sayAr: 'en.a.' + id, vis: () => picHtml(v.pic, 96) }; });
+ph('subj.math', 'الرِّياضِيّات');
+ph('subj.en', 'اللُّغَةُ الإِنْجليزِيَّة');
+ph('en.listen', 'اسْمَعْ واخْتَرِ الصّورَة');
+ph('en.reply', 'اسْمَعِ السُّؤال، واخْتَرِ الجَوابَ الصَّحيح');
+ph('en.yesno', 'اسْمَع. هَلْ هذا صَحيح؟');
+ph('en.letter', 'اسْمَعْ واخْتَرِ الحَرْف');
+ph('en.next', 'ما الحَرْفُ الّذي يَأْتي بَعْد؟');
+ph('en.match', 'أَيْنَ الحَرْفُ الصَّغيرُ لِهذا الحَرْف؟');
+ph('en.first', 'ما الحَرْفُ الأَوَّلُ في هذِهِ الكَلِمَة؟');
+ph('en.lettype', 'ضَعِ الحُروفَ القَصيرَةَ والطَّويلَةَ وذَواتِ الذَّيْل، كُلٌّ في مَكانِه');
+const EN_FONT = `font-family:-apple-system,Roboto,'Segoe UI',sans-serif`;
+const enTxt = t => `<span dir="ltr" lang="en" style="${EN_FONT}">${t}</span>`;
+
+/* talk time: question -> right reply (+ wrong ones), from the book's dialogues */
+const REPLY = {
+  hello: ['hi', 'goodbye', 'seven'], whatsname: ['myname', 'fine', 'goodbye'], howareyou: ['fine', 'myname', 'seven'],
+  goodbye: ['seeyou', 'hello', 'myname'], thankyou: ['yourewelcome', 'whatsname', 'seven'], thisis: ['nice', 'goodbye', 'seven'],
+  nice: ['nicetoo', 'goodbye', 'myname'], howold: ['seven', 'fine', 'myname'], whatsthis: ['itsapencil', 'myname', 'fine'], closeeyes: ['okay', 'hello', 'seven'],
+};
+function makeEn(spec) {
+  const [a, b, c] = spec.split('.');
+  if (a === 'pick') return (st, api) => actEnPick(st, b, api);
+  if (a === 'reply') return (st, api) => actReply(st, b, api);
+  if (a === 'yesno') return (st, api) => actYesNo(st, api);
+  if (a === 'letter') return (st, api) => actLetter(st, b, api);
+  if (a === 'phon') return (st, api) => actPhon(st, b, api);
+  if (a === 'trace') return (st, api) => actTrace(st, b, [1, 2], api);
+  if (a === 'sort') return (st, api) => actSort(st, 'lettype', api);
+  return (st, api) => api.done(0);
+}
+const EN_SKILL_NAME = spec => {
+  const [a, b] = spec.split('.');
+  const G = { class: 'جمل الفصل', greet: 'التحية', color: 'الألوان', action: 'أوامر الجسم', body: 'أجزاء الجسم', instr: 'تعليمات الفصل', family: 'العائلة', num: 'الأعداد ١–١٠', num5: 'الأعداد ١–٥', shape: 'الأشكال', obj: 'أدوات المدرسة', abc: 'كلمات الحروف' };
+  if (a === 'pick') return 'English: ' + (G[b] || b);
+  if (a === 'reply') return 'English: الرد على ' + EV[b].en;
+  if (a === 'yesno') return 'English: Is it red?';
+  if (a === 'letter') return 'English: ' + ({ listenU: 'سماع الحروف الكبيرة', listenL: 'سماع الحروف الصغيرة', next: 'ترتيب الحروف', match: 'الكبير والصغير' }[b] || b);
+  if (a === 'phon') return 'English: الحرف الأول ' + b;
+  if (a === 'trace') return 'English: كتابة ' + b;
+  if (a === 'sort') return 'English: قصير وطويل وذيل';
+  return spec;
+};
+function enAsk(stage, sayEn, arId, short) {
+  // Arabic instruction, then the English word/question
+  const a = el('div', 'ask');
+  const b = el('button', 'ib', icon('speak')); b.setAttribute('aria-label', 'أعد');
+  b.onclick = () => { fx('tap'); say(sayEn); };
+  a.append(b, el('div', 'q', short));
+  stage.append(a);
+  setTimeout(async () => { await say(arId); await wait(150); say(sayEn); }, 250);
+}
+function actEnPick(stage, group, api) {
+  let m = 0;
+  let pool = VOCAB.map(v => v[0]).filter(id => EV[id].g === (group === 'num5' ? 'num' : group));
+  if (group === 'num5') pool = pool.slice(0, 5);
+  const target = pick(pool), n = pool.length >= 4 && group !== 'num' && group !== 'num5' ? 3 : 3;
+  const opts = shuffle([target, ...shuffle(pool.filter(x => x !== target)).slice(0, n - 1)]);
+  enAsk(stage, 'en.w.' + target, 'en.listen', '🔊 اسمع واختر');
+  const area = el('div', 'area'); stage.append(area);
+  const sp = el('button', 'bigspeak', icon('speak')); sp.style.alignSelf = 'center';
+  sp.onclick = () => { fx('tap'); say('en.w.' + target); };
+  const og = el('div', 'opts'); area.append(sp, og);
+  opts.forEach(id => {
+    const pic = group === 'num5' ? `<span style="font-size:24px;line-height:1.15;max-width:120px;display:block">${'🐒'.repeat(+id.slice(1))}</span>` : picHtml(EV[id].pic, 62);
+    const b = el('button', 'opt', pic);
+    b.onclick = () => {
+      if (id === target) { b.classList.add('good'); praise(); api.done(m); }
+      else { m++; wrong(b); say('en.w.' + id); }
+    };
+    og.append(b);
+  });
+}
+function actReply(stage, q, api) {
+  let m = 0;
+  const [ans, ...bad] = REPLY[q];
+  enAsk(stage, 'en.w.' + q, 'en.reply', 'اختر الرد الصحيح');
+  const area = el('div', 'area'); stage.append(area);
+  const bub = el('button', 'bubble', `${picHtml(EV[q].pic, 44)}<span>${enTxt(EV[q].en)}</span>`);
+  bub.onclick = () => say('en.w.' + q);
+  area.append(bub);
+  const list = el('div', 'replies'); area.append(list);
+  shuffle([ans, ...bad]).forEach(id => {
+    const b = el('button', 'reply', `${picHtml(EV[id].pic, 36)}<span>${enTxt(EV[id].en)}</span>`);
+    b.onclick = async () => {
+      if (id === ans) { b.classList.add('good'); await say('en.w.' + id); praise(); api.done(m); }
+      else { m++; wrong(b); say('en.w.' + id); }
+    };
+    list.append(b);
+  });
+}
+Object.keys(ECOL).forEach(c => ph('en.q.isit.' + c, `Is it ${c}?`, 'en'));
+ph('en.s.yes', 'Yes, it is.', 'en'); ph('en.s.no', "No, it isn't.", 'en');
+function actYesNo(stage, api) {
+  let m = 0;
+  const cols = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown'];
+  const real = pick(cols), asked = Math.random() < .5 ? real : pick(cols.filter(c => c !== real));
+  enAsk(stage, 'en.q.isit.' + asked, 'en.yesno', enTxt(`Is it ${asked}?`));
+  const area = el('div', 'area'); stage.append(area);
+  const obj = el('button', 'bubble big', THINGS[pick(THING_KEYS)](ECOL[real]).replace('<svg', '<svg width="130" height="130"'));
+  obj.onclick = () => say('en.q.isit.' + asked);
+  area.append(obj);
+  const ans = el('div', 'answers'); area.append(ans);
+  [['yes', '✓ Yes, it is.'], ['no', "✗ No, it isn't."]].forEach(([k, t]) => {
+    const b = el('button', 'ans', enTxt(t));
+    b.onclick = async () => {
+      if ((k === 'yes') === (asked === real)) { b.classList.add('good'); await say('en.s.' + k); praise(); api.done(m); }
+      else { m++; wrong(b); }
+    };
+    ans.append(b);
+  });
+}
+function actLetter(stage, mode, api) {
+  let m = 0;
+  const area = el('div', 'area');
+  const big = c => `<span dir="ltr" style="${EN_FONT};font-size:64px;font-weight:600">${c}</span>`;
+  let target, opts, label, sayId, arId;
+  if (mode === 'next') {
+    const i = rnd(23), seqL = ABC.slice(i, i + 3).map(x => x.toUpperCase());
+    target = ABC[i + 3].toUpperCase();
+    opts = shuffle([target, ...shuffle(ABC.filter(x => x.toUpperCase() !== target && !seqL.includes(x.toUpperCase()))).slice(0, 2).map(x => x.toUpperCase())]);
+    sayId = 'en.ln.' + seqL[2].toLowerCase(); arId = 'en.next';
+    enAsk(stage, sayId, arId, 'ما الحرف التالي؟');
+    stage.append(area);
+    const row = el('div', 'patrow'); row.style.direction = 'ltr';
+    seqL.forEach(x => row.append(el('div', 'pt letter', big(x).replace('64px', '40px'))));
+    row.append(el('div', 'pt blank', '?')); area.append(row);
+  } else if (mode === 'match') {
+    const c = pick(ABC); target = c;
+    opts = shuffle([c, ...shuffle(ABC.filter(x => x !== c)).slice(0, 2)]);
+    enAsk(stage, 'en.ln.' + c, 'en.match', 'أين الحرف الصغير؟');
+    stage.append(area);
+    area.append(el('div', 'bubble big', big(c.toUpperCase()).replace('64px', '96px')));
+  } else {
+    const upper = mode === 'listenU';
+    const c = pick(ABC); target = upper ? c.toUpperCase() : c;
+    opts = shuffle([target, ...shuffle(ABC.filter(x => x !== c)).slice(0, 2).map(x => upper ? x.toUpperCase() : x)]);
+    enAsk(stage, 'en.ln.' + c, 'en.letter', '🔊 اسمع واختر الحرف');
+    stage.append(area);
+    const sp = el('button', 'bigspeak', icon('speak')); sp.style.alignSelf = 'center'; sp.onclick = () => say('en.ln.' + c);
+    area.append(sp);
+  }
+  const og = el('div', 'opts'); area.append(og);
+  opts.forEach(x => {
+    const b = el('button', 'opt', big(x));
+    b.onclick = () => { if (x === target) { b.classList.add('good'); say('en.ln.' + x.toLowerCase()); setTimeout(praise, 500); api.done(m); } else { m++; wrong(b); say('en.ln.' + x.toLowerCase()); } };
+    og.append(b);
+  });
+}
+function actPhon(stage, range, api) {
+  let m = 0;
+  const from = ABC.indexOf(range[0].toLowerCase()), to = ABC.indexOf(range[1].toLowerCase());
+  const letters = ABC.slice(from, to + 1);
+  const c = pick(letters), w = EN_LETTER_WORD[c], id = w;
+  const opts = shuffle([c, ...shuffle(letters.length >= 3 ? letters.filter(x => x !== c) : ABC.filter(x => x !== c)).slice(0, 2)]);
+  enAsk(stage, 'en.w.' + id, 'en.first', 'ما الحرف الأول؟');
+  const area = el('div', 'area'); stage.append(area);
+  const card = el('button', 'bubble big col', `${picHtml(EV[id].pic, 84)}<span dir="ltr" style="${EN_FONT};font-size:34px;letter-spacing:3px;font-weight:600"><u style="color:var(--blue)">&nbsp;?&nbsp;</u>${w.slice(1).toUpperCase()}</span>`);
+  card.onclick = () => say('en.w.' + id);
+  area.append(card);
+  const og = el('div', 'opts'); area.append(og);
+  opts.forEach(x => {
+    const b = el('button', 'opt', `<span dir="ltr" style="${EN_FONT};font-size:60px;font-weight:600">${x.toUpperCase()}</span>`);
+    b.onclick = () => {
+      if (x === c) { b.classList.add('good'); card.querySelector('u').textContent = c.toUpperCase(); say('en.l.' + c.toUpperCase()); setTimeout(praise, 900); api.done(m); }
+      else { m++; wrong(b); say('en.ln.' + x); }
+    };
+    og.append(b);
+  });
+}
+// the book's lists (p.19): short aceimnorsuvwxz, tall bdfhkl, tail gjpqy
+const LETTER_TYPE = c => 'gjpqy'.includes(c) ? 'tail' : 'bdfhkl'.includes(c) ? 'tall' : 'aceimnorsuvwxz'.includes(c) ? 'short' : 'none';
+const linesIcon = (y0, y1) => `<svg viewBox="0 0 40 40" width="44" height="44"><path d="M2 6H38M2 26H38M2 36H38" stroke="#C9D7F2" stroke-width="1.2"/><path d="M2 16H38" stroke="#C9D7F2" stroke-dasharray="2 2"/><rect x="14" y="${y0}" width="12" height="${y1 - y0}" rx="3" fill="#2F7CF6"/></svg>`;
+
+const EL = (id, u, n, t, ta, p, cards, acts, ch) => ({ id, u, n, t, ta, p, en: true, cards: cards && cards.map(c => 'en:' + c), acts: acts.map(a => 'en:' + a), ch: ch && 'en:' + ch });
+const EN_LESSONS = [
+  EL('e0', 0, 'Hi', 'Welcome!', 'جمل الفصل', '2–3', ['welcome', 'bags', 'pencils', 'books', 'seat', 'window', 'okay', 'thankyou', 'yourewelcome'], ['pick.class', 'pick.class', 'reply.thankyou', 'pick.class'], 'pick.class'),
+  EL('e1-1', 1, '1-1', "Hello! What's your name?", 'مرحبًا! ما اسمك؟', '4–5', ['hello', 'hi', 'whatsname', 'myname'], ['reply.hello', 'reply.whatsname', 'pick.greet', 'reply.whatsname'], 'reply.hello'),
+  EL('e1-2', 1, '1-2', 'How are you? Good-bye', 'كيف حالك؟ مع السلامة', '6–7', ['howareyou', 'fine', 'goodbye', 'seeyou'], ['reply.howareyou', 'reply.goodbye', 'pick.greet', 'reply.howareyou'], 'pick.greet'),
+  EL('e1-3', 1, '1-3', 'Colors', 'الألوان', '8–9', ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white', 'black', 'brown'], ['pick.color', 'pick.color', 'pick.color', 'pick.color', 'pick.color'], 'yesno'),
+  EL('e1-4', 1, '1-4', 'The Alphabet A–Z', 'الحروف الكبيرة', '10–11', null, ['letter.listenU', 'letter.listenU', 'letter.next', 'letter.listenU', 'letter.next'], 'letter.next'),
+  EL('e2-1', 2, '2-1', 'Close your eyes!', 'أغمض عينيك!', '12–13', ['closeeyes', 'openeyes', 'raisehands', 'clap'], ['pick.action', 'pick.action', 'reply.closeeyes', 'pick.action'], 'pick.action'),
+  EL('e2-2', 2, '2-2', 'Head, Shoulders, Knees, and Toes', 'أجزاء الجسم', '14–15', ['head', 'shoulders', 'knees', 'toes', 'eyes', 'ears', 'mouth', 'nose'], ['pick.body', 'pick.body', 'pick.body', 'pick.body', 'pick.body'], 'pick.body'),
+  EL('e2-3', 2, '2-3', 'Please stand up.', 'تعليمات الفصل', '16–17', ['standup', 'front', 'makeline', 'makecircle', 'goback', 'sitdown'], ['pick.instr', 'pick.instr', 'pick.instr', 'pick.instr'], 'pick.instr'),
+  EL('e2-4', 2, '2-4', 'Small letters a–z', 'الحروف الصغيرة', '18–19', null, ['letter.match', 'letter.listenL', 'sort.lettype', 'letter.match', 'letter.listenL', 'sort.lettype'], 'letter.match'),
+  EL('e3-1', 3, '3-1', 'This is my brother.', 'هذا أخي', '20–21', ['thisis', 'nice', 'nicetoo'], ['reply.thisis', 'reply.nice', 'reply.thisis', 'reply.nice'], 'reply.hello'),
+  EL('e3-2', 3, '3-2', 'Five Little Monkeys', 'خمسة قرود صغيرة', '22–23', ['n1', 'n2', 'n3', 'n4', 'n5', 'mom', 'dad'], ['pick.num5', 'pick.num5', 'pick.family', 'pick.num5'], 'pick.num5'),
+  EL('e3-3', 3, '3-3', 'My Family', 'عائلتي', '24–25', ['grandpa', 'grandma', 'dad', 'mom', 'brother', 'sister'], ['pick.family', 'pick.family', 'pick.family', 'pick.family'], 'pick.family'),
+  EL('e3-4', 3, '3-4', 'Phonics: A B C D E', 'أصوات الحروف وكتابتها', '26–27', ['apple', 'bear', 'cow', 'duck', 'egg'], ['phon.AE', 'trace.A', 'trace.B', 'phon.AE', 'trace.C', 'trace.D', 'trace.E'], 'phon.AE'),
+  EL('e4-1', 4, '4-1', 'How old are you?', 'كم عمرك؟', '28–29', ['howold', 'seven'], ['reply.howold', 'pick.num', 'reply.howold', 'pick.num'], 'reply.howold'),
+  EL('e4-2', 4, '4-2', 'Numbers 1–10', 'الأعداد من ١ إلى ١٠', '30–31', ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'], ['pick.num', 'pick.num', 'pick.num', 'pick.num', 'pick.num'], 'pick.num'),
+  EL('e4-3', 4, '4-3', 'Shapes', 'الأشكال', '32–33', ['square', 'triangle', 'rectangle', 'circle', 'diamond', 'star'], ['pick.shape', 'pick.shape', 'pick.shape', 'pick.shape'], 'pick.shape'),
+  EL('e4-4', 4, '4-4', 'Phonics: F G H I J', 'أصوات الحروف وكتابتها', '34–35', ['fish', 'goat', 'hat', 'ink', 'jet'], ['phon.FJ', 'trace.F', 'trace.G', 'phon.FJ', 'trace.H', 'trace.I', 'trace.J'], 'phon.FJ'),
+  EL('e5-1', 5, '5-1', "What's this? What's that?", 'ما هذا؟ ما ذلك؟', '36–37', ['whatsthis', 'itsapencil', 'pencil', 'notebook', 'book', 'eraser', 'orangefruit', 'pen'], ['reply.whatsthis', 'pick.obj', 'pick.obj', 'reply.whatsthis', 'pick.obj'], 'pick.obj'),
+  EL('e5-2', 5, '5-2', 'How old are they?', 'كم أعمارهم؟', '38–39', null, ['pick.num', 'reply.howold', 'pick.num', 'pick.num'], 'pick.num'),
+  EL('e5-3', 5, '5-3', 'What color is it?', 'ما لونه؟', '40–41', null, ['yesno', 'yesno', 'pick.color', 'yesno', 'yesno'], 'pick.color'),
+  EL('e5-4', 5, '5-4', 'Review: A to J', 'مراجعة الحروف A–J', '42–43', null, ['phon.AJ', 'phon.AJ', 'phon.AJ', 'phon.AJ'], 'letter.next'),
+  EL('ep-1', 6, 'P1', 'Alphabet Jingle: A–M', 'كلمات الحروف A–M', '44–45', ['kiwi', 'lion', 'monkey'], ['phon.AM', 'phon.AM', 'phon.AM', 'pick.abc'], 'phon.AM'),
+  EL('ep-2', 6, 'P2', 'Alphabet Jingle: N–Z', 'كلمات الحروف N–Z', '44–45', ['nest', 'octopus', 'pen', 'quilt', 'rabbit', 'sun', 'tiger', 'umbrella', 'vase', 'wolf', 'fox', 'yard', 'zebra'], ['phon.NZ', 'phon.NZ', 'phon.NZ', 'phon.NZ'], 'phon.NZ'),
+  EL('ep-3', 6, 'P3', 'Tracing: a b c d e', 'كتابة الحروف الصغيرة', '46', null, ['trace.a', 'trace.b', 'trace.c', 'trace.d', 'trace.e'], 'phon.AE'),
+  EL('ep-4', 6, 'P4', 'Tracing: f g h i j', 'كتابة الحروف الصغيرة', '47', null, ['trace.f', 'trace.g', 'trace.h', 'trace.i', 'trace.j'], 'phon.FJ'),
+  EL('ep-5', 6, 'P5', 'Tracing: k l m n o', 'كتابة الحروف', '48', null, ['trace.k', 'trace.K', 'trace.l', 'trace.L', 'trace.m', 'trace.M', 'trace.n', 'trace.N', 'trace.o', 'trace.O'], 'phon.KO'),
+  EL('ep-6', 6, 'P6', 'Tracing: p q r s t', 'كتابة الحروف', '49', null, ['trace.p', 'trace.P', 'trace.q', 'trace.Q', 'trace.r', 'trace.R', 'trace.s', 'trace.S', 'trace.t', 'trace.T'], 'phon.PT'),
+  EL('ep-7', 6, 'P7', 'Tracing: u v w x y z', 'كتابة الحروف', '50', null, ['trace.u', 'trace.U', 'trace.v', 'trace.V', 'trace.w', 'trace.W', 'trace.x', 'trace.X', 'trace.y', 'trace.Y', 'trace.z', 'trace.Z'], 'phon.UZ'),
+];
+const EN_UNITS = { 0: { t: 'Introduction', p: 'ص 2–3', cls: 'e0' }, 1: { t: 'Unit 1: My Friends', p: 'ص 4–11', cls: 'e1' }, 2: { t: 'Unit 2: My Body', p: 'ص 12–19', cls: 'e2' }, 3: { t: 'Unit 3: My Family', p: 'ص 20–27', cls: 'e3' }, 4: { t: 'Unit 4: How Old Are You?', p: 'ص 28–35', cls: 'e4' }, 5: { t: "Unit 5: What's This? What's That?", p: 'ص 36–43', cls: 'e5' }, 6: { t: 'Phonics Practice', p: 'ص 44–50', cls: 'e6' } };
+const SUBJECTS = {
+  math: { name: 'الرياضيات', icon: '🔢', title: 'رياضيات أولى', sub: 'الصف الأول، الفصل الدراسي الأول', lessons: MATH_LESSONS, units: MATH_UNITS, note: 'الدروس تنفتح بالترتيب. كل درس مكتوب عليه صفحاته في كتاب الطالب (طبعة ١٤٤٤هـ).' },
+  en: { name: 'English', icon: '🔤', title: 'We Can! 1', sub: 'كتاب الطالب، الجزء الأول', lessons: EN_LESSONS, units: EN_UNITS, note: 'الدروس تنفتح بالترتيب. كل درس مكتوب عليه صفحاته في كتاب We Can! 1 (الجزء الأول).' },
+};
+function setSubject(k) { if (!SUBJECTS[k]) k = 'math'; S.subject = k; LESSONS = SUBJECTS[k].lessons; UNITS = SUBJECTS[k].units; }
+
 /* ---------- word cards (بطاقات) ---------- */
 function actCards(stage, list, api) {
   let i = 0;
   const box = el('div', 'stage'); stage.append(box);
   const render = () => {
     const c = CARDS[list[i]]; box.innerHTML = '';
-    const cv = el('button', 'cardv', `<div class="vis">${c.vis()}</div>${c.dig ? `<div class="dig">${c.dig}</div>` : ''}<div class="word">${c.word}</div>${c.mean ? `<div class="mean">${c.mean}</div>` : ''}`);
-    cv.onclick = () => { fx('tap'); say(c.say); };
+    const cv = el('button', 'cardv', `<div class="vis">${c.vis()}</div>${c.dig ? `<div class="dig">${c.dig}</div>` : ''}<div class="word"${c.en ? ' dir="ltr" lang="en" style="font-family:-apple-system,Roboto,\'Segoe UI\',sans-serif"' : ''}>${c.word}</div>${c.mean ? `<div class="mean${c.en ? ' ar' : ''}">${c.mean}</div>` : ''}`);
+    const speak = async () => { await say(c.say); if (c.sayAr && list[i] === key) { await wait(250); if (list[i] === key) say(c.sayAr); } };
+    const key = list[i];
+    cv.onclick = () => { fx('tap'); speak(); };
     const nav = el('div', 'answers');
     const nx = el('button', 'go', i < list.length - 1 ? 'التالي ‹' : 'هيا نلعب ‹');
     nx.onclick = () => { fx('tap'); i++; if (i >= list.length) { api.done(0); } else render(); };
     box.append(cv, nav); nav.append(nx);
-    say(c.say);
+    speak();
   };
   render();
 }
@@ -1126,11 +1502,11 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 function parentPanel() {
   const box = $('#parentScroll');
-  const rows = LESSONS.map((L, i) => { const st = S.lessons[L.id] || {}; return `<tr><td>${L.challenge ? '★' : AR(L.id)} ${L.t}<div class="note">ص ${L.p}</div></td><td>${st.done ? '★'.repeat(st.best) + '☆'.repeat(3 - st.best) : '—'}<div class="note">${AR(st.plays || 0)} مرة</div></td></tr>`; }).join('');
-  const weak = Object.entries(S.sr).filter(([, r]) => r.wrong > 0).sort((x, y) => (y[1].wrong - x[1].wrong) || (x[1].box - y[1].box)).slice(0, 6);
+  const rows = LESSONS.map((L, i) => { const st = S.lessons[L.id] || {}; return `<tr><td>${L.challenge ? '★' : L.n || AR(L.id)} ${L.t}<div class="note">ص ${L.p}</div></td><td>${st.done ? '★'.repeat(st.best) + '☆'.repeat(3 - st.best) : '—'}<div class="note">${AR(st.plays || 0)} مرة</div></td></tr>`; }).join('');
+  const weak = Object.entries(S.sr).filter(([k, r]) => r.wrong > 0 && subjOf(k) === (S.subject || 'math')).sort((x, y) => (y[1].wrong - x[1].wrong) || (x[1].box - y[1].box)).slice(0, 6);
   const voiceOk = !!arVoice;
   box.innerHTML = `
-  <div class="sec"><h3>التقدّم</h3><table>${rows}</table></div>
+  <div class="sec"><h3>التقدّم: ${SUBJECTS[S.subject || 'math'].name}</h3><table>${rows}</table></div>
   <div class="sec"><h3>مهارات يحتاج يتدرّب عليها</h3>${weak.length ? weak.map(([k, r]) => `<div class="row2"><span class="grow">${SKILL_NAME(k)}</span><span class="note">أخطأ ${AR(r.wrong)} · مستوى ${AR(r.box)}/٥</span></div>`).join('') : '<div class="note">لا شيء حتى الآن — ممتاز.</div>'}
     <div class="note" style="margin-top:8px">المراجعة المتباعدة ترجع هذه المهارات أكثر في الدروس الجاية وفي زر «مراجعة».</div></div>
   <div class="sec"><h3>الصوت</h3>
@@ -1156,7 +1532,7 @@ function parentPanel() {
 }
 function renderRecList() {
   const list = $('#recList'); if (!list) return;
-  const groups = [['أساسية', k => /^(n\.|praise|retry|welcome|lesson|lock|cards)/.test(k)], ['البطاقات', k => /^c\./.test(k)], ['التعليمات', k => /^(sort|cmp|trace|build|numcmp|count\.(which|zero|only)|listen)/.test(k)], ['العدّ', k => /^count\.q/.test(k)]];
+  const groups = [['الإنجليزي: الكلمات والحروف', k => /^en\.(w|l)\./.test(k)], ['الإنجليزي: المعاني بالعربي', k => /^en\.a\./.test(k)], ['الإنجليزي: الأسئلة والجمل', k => /^en\.(q|s)\./.test(k)], ['أساسية', k => /^(n\.|praise|retry|welcome|lesson|lock|cards)/.test(k)], ['البطاقات', k => /^c\./.test(k)], ['التعليمات', k => /^(sort|cmp|trace|build|numcmp|count\.(which|zero|only)|listen)/.test(k)], ['العدّ', k => /^count\.q/.test(k)]];
   list.innerHTML = '';
   const canRec = !!(navigator.mediaDevices && window.MediaRecorder);
   if (!canRec) list.append(el('div', 'note', 'التسجيل غير متاح في هذا المتصفح.'));
@@ -1197,9 +1573,10 @@ async function recordPhrase(k, btn) {
 }
 
 /* ---------- start ---------- */
+setSubject(S.subject || 'math');
 $('#startPet').innerHTML = gazelle(petLevel());
 $('#goBtn').onclick = () => { audioInit(); say('welcome'); goHome(); };
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__app = { S, LESSONS, makeActivity, TPL, PH, gazelle, startLesson, goHome }; // used by the automated tests
+window.__app = { S, get LESSONS() { return LESSONS; }, makeActivity, TPL, PH, gazelle, startLesson, goHome, setSubject }; // used by the automated tests
 })();

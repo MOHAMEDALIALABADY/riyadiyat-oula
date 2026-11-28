@@ -1,7 +1,7 @@
 {
-  "name": "رياضيات أولى",
+  "name": "تماريني: الصف الأول",
   "short_name": "رياضيات",
-  "description": "ألعاب تعليمية لرياضيات الصف الأول الابتدائي — الوحدتان ١ و٢",
+  "description": "ألعاب تعليمية للصف الأول: الرياضيات والإنجليزي (We Can! 1)",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,8 +11,23 @@
   "background_color": "#F5F5F7",
   "theme_color": "#F5F5F7",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

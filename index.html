@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F5F5F7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>رياضيات أولى</title>
+<title>تماريني: الصف الأول</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -264,6 +264,23 @@ td:last-child{text-align:left;white-space:nowrap}
 .ordit{display:flex;flex-direction:column;align-items:center;border-radius:14px;padding:4px 0}
 .ordit span{line-height:1.1;display:inline-block;transform:scaleX(-1)}
 .ordit small{font-size:11px;min-height:16px;font-weight:800;color:var(--blue);white-space:nowrap}
+
+/* subject switch (segmented control) */
+.seg{display:flex;background:#E8E8ED;border-radius:16px;padding:4px;gap:4px;margin:2px 0 14px}
+.segb{flex:1;height:48px;border-radius:12px;font-size:17px;font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:8px}
+.segb.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.segb .si{font-size:20px}
+.e0 .num,.e6 .num{background:#FFF4DC;color:#9a6a00;font-size:17px}.e1 .num{background:#FDE8EF;color:#c2386b;font-size:18px}.e2 .num{background:#E4F2FC;color:#1d7cbd;font-size:18px}
+.e3 .num{background:#E3F6EF;color:#178a67;font-size:18px}.e4 .num{background:#F1EAFE;color:#7048c9;font-size:18px}.e5 .num{background:#FFEBDD;color:#c0601a;font-size:18px}
+/* english talk & pictures */
+.bubble{align-self:center;display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:var(--sh);border-radius:26px;padding:14px 22px;font-size:24px;font-weight:700;max-width:100%}
+.bubble.big{padding:18px 28px}
+.bubble.col{flex-direction:column;gap:6px}
+.replies{display:flex;flex-direction:column;gap:10px;width:100%}
+.reply{display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:var(--sh);border-radius:22px;padding:12px 16px;font-size:20px;font-weight:600;text-align:left;min-height:68px}
+.reply span{flex:1}
+.cardv .mean.ar{font-size:24px;color:var(--ink);font-weight:700}
+.pt.letter{width:auto;min-width:44px;height:auto;padding:0 6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:640px){.it{width:70px;height:70px;font-size:42px}.bin{min-height:130px}.dg{width:76px;height:76px;font-size:42px}.opt{min-height:120px}}
 </style>
