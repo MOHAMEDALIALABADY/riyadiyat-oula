@@ -11,8 +11,9 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const WORDS = ['صِفْر', 'واحِد', 'اثْنان', 'ثَلاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة'];
-const WORDS_PLAIN = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة'];
+const WORDS = ['صِفْر', 'واحِد', 'اثْنان', 'ثَلاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمانِيَة', 'تِسْعَة', 'عَشَرَة'];
+const WORDS_PLAIN = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+const ORD = ['', 'الأَوَّل', 'الثّاني', 'الثّالِث', 'الرّابِع', 'الخامِس', 'السّادِس', 'السّابِع', 'الثّامِن', 'التّاسِع', 'العاشِر'];
 const star = on => `<svg viewBox="0 0 24 24"><use href="#i-${on ? 'star' : 'star0'}"/></svg>`;
 const icon = id => `<svg viewBox="0 0 24 24"><use href="#i-${id}"/></svg>`;
 
@@ -103,7 +104,7 @@ ph('trace.faint', 'اكْتُبِ الرَّقْمَ مَرَّةً ثانِيَ
 ph('trace.free', 'اكْتُبِ الرَّقْمَ وَحْدَك');
 ph('trace.zero', 'الصِّفْرُ نُقْطَة. المِسِ النُّقْطَة');
 ph('cards.next', 'اضْغَطْ على السَّهْمِ لِلْبِطاقَةِ التّالِيَة');
-for (let n = 0; n <= 7; n++) ph('n.' + n, WORDS[n]);
+for (let n = 0; n <= 10; n++) ph('n.' + n, WORDS[n]);
 
 let voices = [], arVoice = null;
 const loadVoices = () => {
@@ -209,13 +210,27 @@ const CARDS = {
   'vocab.more': { word: 'أَكْثَرُ مِن', say: ph('c.more', 'أَكْثَرُ مِن: المَجْموعَةُ الّتي فيها عَدَدٌ أَكْبَر'), vis: () => rowsVis('🐑', 4, '🌾', 2), mean: 'الخراف أكثر من الحزم' },
   'vocab.less': { word: 'أَقَلُّ مِن', say: ph('c.less', 'أَقَلُّ مِن: المَجْموعَةُ الّتي فيها عَدَدٌ أَصْغَر'), vis: () => rowsVis('🐸', 2, '🪰', 4), mean: 'الضفادع أقل من الذباب' },
   'vocab.count': { word: 'أَعُدُّ', say: ph('c.count', 'أَعُدُّ: أَقولُ الأَعْدادَ بِالتَّرْتيب: واحِد، اثْنان، ثَلاثَة'), vis: () => `<div style="font-size:46px">🍎🍎🍎</div><div style="font-size:26px;font-weight:800;color:var(--blue)">١ ٢ ٣</div>`, mean: 'أقول الأعداد بالترتيب' },
+  'vocab.above': { word: 'فَوْق', say: ph('c.above', 'فَوْق: المَوْزَةُ فَوْقَ القِرْد'), vis: () => `<div style="font-size:44px;line-height:1.1">🍌<br>🐒</div>`, mean: 'الموزة فوق القرد' },
+  'vocab.below': { word: 'تَحْت', say: ph('c.below', 'تَحْت: المَوْزَةُ تَحْتَ القِرْد'), vis: () => `<div style="font-size:44px;line-height:1.1">🐒<br>🍌</div>`, mean: 'الموزة تحت القرد' },
+  'vocab.top': { word: 'أَعْلى', say: ph('c.top', 'أَعْلى: الشَّيْءُ الّذي فَوْقَ الكُلّ'), vis: () => stackVis(0), mean: 'الذي فوق الكل' },
+  'vocab.middle': { word: 'أَوْسَط', say: ph('c.middle', 'أَوْسَط: الشَّيْءُ الّذي في الوَسَط'), vis: () => stackVis(1), mean: 'الذي في الوسط' },
+  'vocab.bottom': { word: 'أَسْفَل', say: ph('c.bottom', 'أَسْفَل: الشَّيْءُ الّذي تَحْتَ الكُلّ'), vis: () => stackVis(2), mean: 'الذي تحت الكل' },
+  'vocab.before': { word: 'قَبْل', say: ph('c.before', 'قَبْل: الحِصانُ قَبْلَ البَقَرَة. يَصِلُ أَوَّلًا'), vis: () => `<div style="font-size:40px;direction:ltr">🏠<b style="outline:3px solid var(--blue);border-radius:12px">🐎</b>🐄🐑</div>`, mean: 'الحصان قبل البقرة' },
+  'vocab.after': { word: 'بَعْد', say: ph('c.after', 'بَعْد: الخَروفُ بَعْدَ البَقَرَة'), vis: () => `<div style="font-size:40px;direction:ltr">🏠🐎🐄<b style="outline:3px solid var(--blue);border-radius:12px">🐑</b></div>`, mean: 'الخروف بعد البقرة' },
+  'vocab.pattern': { word: 'نَمَط', say: ph('c.pattern', 'النَّمَط: أَشْياءُ تَتَكَرَّرُ بِتَرْتيبٍ ثابِت'), vis: () => patVis(['r', 'b', 'r', 'b', 'r', 'b']), mean: 'أشياء تتكرر بترتيب ثابت' },
+  'vocab.unit': { word: 'وَحْدَةُ النَّمَط', say: ph('c.unit', 'وَحْدَةُ النَّمَط: الجُزْءُ الّذي يَتَكَرَّر'), vis: () => `<div style="display:flex;gap:6px;align-items:center"><span style="outline:3px dashed var(--blue);border-radius:10px;padding:4px">${patVis(['r', 'b'])}</span>${patVis(['r', 'b', 'r', 'b'])}</div>`, mean: 'الجزء الذي يتكرر' },
+  'vocab.order': { word: 'التَّرْتيب', say: ph('c.order', 'التَّرْتيب: نَضَعُ الأَعْدادَ مِنَ الأَصْغَرِ إلى الأَكْبَر'), vis: () => `<div style="font-size:40px;font-weight:800;color:var(--blue)">١ ٢ ٣ ٤ ٥</div>`, mean: 'من الأصغر إلى الأكبر' },
+  'vocab.ordinal': { word: 'العَدَدُ التَّرْتيبيّ', say: ph('c.ordinal', 'العَدَدُ التَّرْتيبيّ: الأَوَّل، الثّاني، الثّالِث'), vis: () => `<div style="font-size:38px">🥕🐇🐇🐇</div><div style="font-size:18px;font-weight:800">الأول · الثاني · الثالث</div>`, mean: 'يخبرنا عن المكان في الصف' },
   'vocab.number': { word: 'العَدَد', say: ph('c.number', 'العَدَدُ يُخْبِرُنا كَمْ شَيْئًا عِنْدَنا'), vis: () => `<div style="font-size:46px">⚽⚽</div><div class="dig" style="font-size:60px">٢</div>`, mean: 'يخبرنا كم شيئًا عندنا' },
 };
-for (let n = 0; n <= 5; n++) CARDS['num.' + n] = {
+for (let n = 0; n <= 10; n++) CARDS['num.' + n] = {
   word: WORDS[n], dig: AR(n), say: ph('c.n' + n, n === 0 ? 'صِفْر: لا شَيْء' : WORDS[n]),
   vis: () => n === 0 ? `<div style="font-size:64px;opacity:.9">🫙</div>` : `<div class="dots">${'<i></i>'.repeat(n)}</div><div style="font-size:42px">${'🦆'.repeat(n)}</div>`,
   mean: n === 0 ? 'لا شيء' : ''
 };
+function stackVis(hi) { return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${['red', 'green', 'blue'].map((c, i) => `<span style="width:${i === hi ? 74 : 64}px;height:30px;border-radius:8px;background:${COLORS[c]};${i === hi ? 'outline:3px solid var(--ink)' : ''}"></span>`).join('')}</div>`; }
+const PAT_TOK = { r: () => SHAPES.circle(COLORS.red), b: () => SHAPES.square(COLORS.blue), y: () => SHAPES.triangle(COLORS.yellow), g: () => SHAPES.heart(COLORS.green) };
+function patVis(seq) { return `<div style="display:flex;gap:3px">${seq.map(t => PAT_TOK[t]().replace('<svg', '<svg width="30" height="30"')).join('')}</div>`; }
 function rowsVis(a, na, b, nb) { return `<div style="font-size:36px;line-height:1.2">${a.repeat(na)}</div><div style="width:70%;height:2px;background:var(--line)"></div><div style="font-size:36px;line-height:1.2">${b.repeat(nb)}</div>`; }
 
 const LESSONS = [
@@ -232,11 +247,27 @@ const LESSONS = [
   { id: '2-5', u: 2, t: 'أحلّ المسألة: أرسم صورة', p: '٣٦–٣٧', acts: ['build.3', 'build.5', 'build.2', 'build.4'], ch: 'build.1' },
   { id: '2-6', u: 2, t: 'قراءة العدد صفر وكتابته', p: '٣٨–٣٩', cards: ['num.0'], acts: ['count.0', 'write.0', 'count.2', 'count.0', 'listen.digit.0'], ch: 'countx.4' },
   { id: 'u2', u: 2, t: 'تحدّي الوحدة الثانية', p: '٣٢–٣٣ و ٤٠–٤٣', challenge: true, acts: ['count.3', 'write.5', 'listen.digit.4', 'build.4', 'count.0', 'numcmp', 'numcmp', 'writefree.3'] },
+  { id: '3-1', u: 3, t: 'فوق، تحت', p: '٤٦–٤٧', cards: ['vocab.above', 'vocab.below'], acts: ['where.ab', 'where.ab', 'where.ab', 'where.ab'], ch: 'where.ab4' },
+  { id: '3-2', u: 3, t: 'أعلى، أوسط، أسفل', p: '٤٨–٤٩', cards: ['vocab.top', 'vocab.middle', 'vocab.bottom'], acts: ['where.stack', 'where.stack', 'where.stack', 'where.stack'], ch: 'where.stack4' },
+  { id: '3-3', u: 3, t: 'قبل، بعد', p: '٥٠–٥١', cards: ['vocab.before', 'vocab.after'], acts: ['where.line', 'where.line', 'where.line', 'where.line'], ch: 'where.line5' },
+  { id: '3-4', u: 3, t: 'تحديد الأنماط', p: '٥٤–٥٥', cards: ['vocab.pattern', 'vocab.unit'], acts: ['pattern.ab', 'pattern.aab', 'pattern.abb', 'pattern.ab'], ch: 'pattern.abc' },
+  { id: '3-5', u: 3, t: 'إنشاء الأنماط', p: '٥٦–٥٧', acts: ['pattern.next', 'pattern.create', 'pattern.next', 'pattern.create'], ch: 'pattern.abc' },
+  { id: '3-6', u: 3, t: 'أحلّ المسألة: أبحث عن نمط', p: '٥٨–٥٩', acts: ['pattern.translate', 'pattern.translate', 'pattern.translate'], ch: 'pattern.create3' },
+  { id: 'u3', u: 3, t: 'تحدّي الوحدة الثالثة', p: '٥٢–٥٣ و ٦٠–٦٣', challenge: true, acts: ['where.ab', 'where.stack', 'where.line', 'pattern.aab', 'pattern.translate', 'pattern.abb', 'where.line5', 'pattern.create'] },
+  { id: '4-1', u: 4, t: 'الأعداد ٦، ٧، ٨', p: '٦٦–٦٧', cards: ['num.6', 'num.7', 'num.8'], acts: ['count.6', 'count.7', 'count.8', 'listen.num.7', 'count.8', 'listen.num.6'], ch: 'countx.8' },
+  { id: '4-2', u: 4, t: 'قراءة الأعداد ٦، ٧، ٨ وكتابتها', p: '٦٨–٦٩', acts: ['write.6', 'write.7', 'write.8', 'listen.digit.7', 'listen.digit.8'], ch: 'writefree.7' },
+  { id: '4-3', u: 4, t: 'العددان ٩، ١٠', p: '٧٠–٧١', cards: ['num.9', 'num.10'], acts: ['count.9', 'count.10', 'listen.num.9', 'count.10', 'listen.num.10', 'count.9'], ch: 'countx.10' },
+  { id: '4-4', u: 4, t: 'قراءة العددين ٩، ١٠ وكتابتهما', p: '٧٢–٧٣', acts: ['write.9', 'write.10', 'listen.digit.9', 'listen.digit.10'], ch: 'writefree.9' },
+  { id: '4-5', u: 4, t: 'أحلّ المسألة: أرسم صورة', p: '٧٦–٧٧', acts: ['build.9', 'build.8', 'build.10', 'build.7', 'build.6'], ch: 'build.10' },
+  { id: '4-6', u: 4, t: 'مقارنة الأعداد حتى ١٠', p: '٧٨–٧٩', acts: ['cmp.mix10', 'cmp.mix10', 'cmp.mix10', 'numcmp10'], ch: 'numcmp10' },
+  { id: '4-7', u: 4, t: 'ترتيب الأعداد حتى ١٠', p: '٨٠–٨١', cards: ['vocab.order'], acts: ['order.missing', 'order.tap', 'order.missing', 'order.tap'], ch: 'order.tap6' },
+  { id: '4-8', u: 4, t: 'العدد الترتيبي', p: '٨٢–٨٣', cards: ['vocab.ordinal'], acts: ['ordinal.5', 'ordinal.6', 'ordinal.8', 'ordinal.8'], ch: 'ordinal.10' },
+  { id: 'u4', u: 4, t: 'تحدّي الوحدة الرابعة', p: '٧٤–٧٥ و ٨٤–٨٧', challenge: true, acts: ['count.9', 'write.8', 'build.7', 'cmp.mix10', 'order.missing', 'ordinal.10', 'listen.digit.10', 'pattern.abb'] },
 ];
-const UNITS = { 1: { t: 'الوحدة ١ · المقارنة والتصنيف', p: 'ص ٦–٢٣', cls: 'u1' }, 2: { t: 'الوحدة ٢ · الأعداد حتى ٥', p: 'ص ٢٤–٤٣', cls: 'u2' } };
+const UNITS = { 1: { t: 'الوحدة ١: المقارنة والتصنيف', p: 'ص ٦–٢٣', cls: 'u1' }, 2: { t: 'الوحدة ٢: الأعداد حتى ٥', p: 'ص ٢٤–٤٣', cls: 'u2' }, 3: { t: 'الوحدة ٣: الموقع والنمط', p: 'ص ٤٤–٦٣', cls: 'u3' }, 4: { t: 'الوحدة ٤: الأعداد حتى ١٠', p: 'ص ٦٤–٨٧', cls: 'u4' } };
 const SKILL_NAME = s => {
   const [a, b, c] = s.split('.');
-  const m = { 'sort.color': 'التصنيف حسب اللون', 'sort.shape': 'التصنيف حسب الشكل', 'sort.size': 'التصنيف حسب الحجم', 'sort.produce': 'تمثيل التصنيف', 'sort.two': 'التصنيف بخاصيتين', 'sort.color3': 'تصنيف بثلاث سلال', 'sort.twosize': 'لون وحجم', 'cmp.equal': 'يساوي', 'cmp.more': 'أكثر من', 'cmp.less': 'أقل من', 'cmp.equalbig': 'يساوي (أعداد أكبر)', 'cmp.mixbig': 'أكثر/أقل (أعداد أكبر)', 'listen.equal': 'كلمة يساوي', 'listen.more': 'كلمة أكثر من', 'listen.less': 'كلمة أقل من', numcmp: 'مقارنة عددين' };
+  const m = { 'sort.color': 'التصنيف حسب اللون', 'sort.shape': 'التصنيف حسب الشكل', 'sort.size': 'التصنيف حسب الحجم', 'sort.produce': 'تمثيل التصنيف', 'sort.two': 'التصنيف بخاصيتين', 'sort.color3': 'تصنيف بثلاث سلال', 'sort.twosize': 'لون وحجم', 'cmp.equal': 'يساوي', 'cmp.more': 'أكثر من', 'cmp.less': 'أقل من', 'cmp.equalbig': 'يساوي (أعداد أكبر)', 'cmp.mixbig': 'أكثر/أقل (أعداد أكبر)', 'listen.equal': 'كلمة يساوي', 'listen.more': 'كلمة أكثر من', 'listen.less': 'كلمة أقل من', numcmp: 'مقارنة عددين', numcmp10: 'مقارنة عددين حتى ١٠', 'cmp.mix10': 'مقارنة مجموعات حتى ١٠', 'where.ab': 'فوق وتحت', 'where.ab4': 'فوق وتحت (أصعب)', 'where.stack': 'أعلى وأوسط وأسفل', 'where.stack4': 'أعلى وأسفل (٤ أشياء)', 'where.line': 'قبل وبعد', 'where.line5': 'قبل وبعد (صف أطول)', 'pattern.ab': 'نمط أ ب', 'pattern.aab': 'نمط أ أ ب', 'pattern.abb': 'نمط أ ب ب', 'pattern.abc': 'نمط أ ب ج', 'pattern.next': 'إكمال النمط', 'pattern.create': 'إنشاء نمط', 'pattern.create3': 'إنشاء نمط من ٣', 'pattern.translate': 'عرض النمط بطريقة أخرى', 'order.tap': 'ترتيب الأعداد', 'order.tap6': 'ترتيب ٦ أعداد', 'order.missing': 'العدد المفقود' };
   if (m[s]) return m[s];
   if (a === 'count') return 'عدّ ' + AR(b);
   if (a === 'countx') return 'عدّ نوع واحد حتى ' + AR(b);
@@ -245,6 +276,7 @@ const SKILL_NAME = s => {
   if (a === 'build') return 'رسم ' + AR(b) + ' أشياء';
   if (a === 'listen' && b === 'num') return 'سماع العدد ' + AR(c);
   if (a === 'listen' && b === 'digit') return 'قراءة الرقم ' + AR(c);
+  if (a === 'ordinal') return 'العدد الترتيبي حتى ' + AR(b);
   return s;
 };
 
@@ -278,7 +310,7 @@ function goHome() {
   $('#starCount').textContent = AR(S.stars);
   $('#petMini').innerHTML = gazelle(petLevel());
   const box = $('#homeScroll'); box.innerHTML = '';
-  const hello = el('div', 'hello', `<div style="width:92px;flex:none">${gazelle(petLevel())}</div><div><h1>رياضيات أولى</h1><div class="sub">الصف الأول · الفصل الدراسي الأول</div></div>`);
+  const hello = el('div', 'hello', `<div style="width:92px;flex:none">${gazelle(petLevel())}</div><div><h1>رياضيات أولى</h1><div class="sub">الصف الأول، الفصل الدراسي الأول</div></div>`);
   box.append(hello);
   const anyDone = Object.keys(S.sr).length > 0;
   const quick = el('div', 'quick');
@@ -286,7 +318,7 @@ function goHome() {
   const rb = el('button', 'qbtn', icon('loop') + 'مراجعة'); rb.disabled = !anyDone; rb.onclick = () => { fx('tap'); startReview(); };
   quick.append(cb, rb); box.append(quick);
   let nextMarked = false;
-  [1, 2].forEach(u => {
+  Object.keys(UNITS).map(Number).forEach(u => {
     box.append(el('div', 'unit', `<h2>${UNITS[u].t}</h2><span>${UNITS[u].p}</span>`));
     const g = el('div', 'lessons ' + UNITS[u].cls);
     LESSONS.forEach((L, i) => {
@@ -433,7 +465,12 @@ function makeActivity(skill) {
   if (a === 'writefree') return (st, api) => actTrace(st, +b, [3], api);
   if (a === 'listen') return (st, api) => actListen(st, b, c, api);
   if (a === 'build') return (st, api) => actBuild(st, +b, api);
-  if (a === 'numcmp') return (st, api) => actNumCmp(st, api);
+  if (a === 'numcmp') return (st, api) => actNumCmp(st, 5, api);
+  if (a === 'numcmp10') return (st, api) => actNumCmp(st, 10, api);
+  if (a === 'where') return (st, api) => actWhere(st, b, api);
+  if (a === 'pattern') return (st, api) => actPattern(st, b, api);
+  if (a === 'order') return (st, api) => actOrder(st, b, api);
+  if (a === 'ordinal') return (st, api) => actOrdinal(st, +b, api);
   return (st, api) => api.done(0);
 }
 
@@ -509,8 +546,8 @@ ph('cmp.qMore', 'أَيُّ مَجْموعَةٍ أَكْثَر؟ المِسْه
 ph('cmp.qLess', 'أَيُّ مَجْموعَةٍ أَقَلّ؟ المِسْها');
 function actPair(stage, mode, api) {
   const big = mode === 'equalbig' || mode === 'mixbig';
-  const max = big ? 7 : 5;
-  let q = mode === 'mixbig' ? pick(['more', 'less']) : mode === 'equalbig' ? 'equal' : mode;
+  const max = mode === 'mix10' ? 10 : big ? 7 : 5;
+  let q = mode === 'mixbig' ? pick(['more', 'less']) : mode === 'mix10' ? pick(['more', 'less', 'equal']) : mode === 'equalbig' ? 'equal' : mode;
   let n1 = 2 + rnd(max - 1), n2;
   if (q === 'equal') n2 = Math.random() < .55 ? n1 : Math.max(1, Math.min(max, n1 + pick([-2, -1, 1, 2])));
   else { do { n2 = 1 + rnd(max); } while (n2 === n1); }
@@ -601,13 +638,14 @@ function actCount(stage, n, mixed, api) {
   let others = [];
   if (mixed) { const oi = pick(KINDS.map((_, i) => i).filter(i => i !== ki)); others = Array.from({ length: 1 + rnd(3) }, () => KINDS[oi].e); }
   const all = shuffle([...Array(n).fill(kind.e), ...others]);
-  const cells = shuffle(Array.from({ length: 12 }, (_, i) => i)).slice(0, all.length);
+  const many = all.length > 8, R = many ? 4 : 3, J = many ? 4 : 8;
+  const cells = shuffle(Array.from({ length: 4 * R }, (_, i) => i)).slice(0, all.length);
   let counted = 0;
   all.forEach((e, i) => {
     const c = cells[i], col = c % 4, row = Math.floor(c / 4);
-    const o = el('button', 'obj', e);
-    o.style.left = (14 + col * 24 + (Math.random() * 8 - 4)) + '%';
-    o.style.top = (20 + row * 30 + (Math.random() * 8 - 4)) + '%';
+    const o = el('button', 'obj' + (many ? ' sm' : ''), e);
+    o.style.left = (14 + col * 24 + (Math.random() * J - J / 2)) + '%';
+    o.style.top = (many ? 13 + row * 24.5 : 20 + row * 30) + (Math.random() * J - J / 2) + '%';
     o.onclick = () => {
       if (e !== kind.e) { wrong(o); say('count.only'); return; }
       if (o.classList.contains('c')) { say('n.' + o.dataset.n); return; }
@@ -618,7 +656,8 @@ function actCount(stage, n, mixed, api) {
     sc.append(o);
   });
   function choicesFor(area, ans, zero) {
-    const pool = shuffle([0, 1, 2, 3, 4, 5].filter(x => x !== ans && (zero || x !== 0 || S.sr['count.0']))).slice(0, 2);
+    const top = Math.max(5, Math.min(10, ans + 2)), lo = ans > 5 ? ans - 3 : 0;
+    const pool = shuffle(Array.from({ length: top - lo + 1 }, (_, i) => lo + i).filter(x => x !== ans && (zero || x !== 0 || S.sr['count.0']))).slice(0, 2);
     const ch = el('div', 'choices');
     shuffle([ans, ...pool]).forEach(v => {
       const b = el('button', 'dg', AR(v)); b.setAttribute('aria-label', WORDS_PLAIN[v]);
@@ -630,14 +669,22 @@ function actCount(stage, n, mixed, api) {
 }
 
 /* ---------- 4) trace digits (اكتب بإصبعك) — strokes follow the book's start dot & arrows ---------- */
+// each digit = list of strokes; a stroke with one point is a dot to tap (٠, and the dot of ١٠)
 const DIGIT_PATHS = {
-  1: [[48, 16], [49, 40], [51, 63], [53, 86]],
-  2: [[70, 24], [60, 18], [50, 19], [42, 25], [42, 40], [45, 62], [50, 86]],
-  3: [[76, 26], [71, 17], [65, 26], [60, 17], [54, 26], [48, 19], [42, 26], [42, 42], [45, 63], [50, 86]],
-  4: [[62, 16], [49, 19], [42, 28], [47, 37], [56, 40], [45, 45], [38, 55], [42, 67], [54, 75], [66, 82]],
-  5: [[50, 20], [60, 33], [67, 51], [63, 69], [50, 78], [37, 69], [33, 51], [40, 33], [50, 20]],
+  0: [[[50, 52]]],
+  1: [[[48, 16], [49, 40], [51, 63], [53, 86]]],
+  2: [[[70, 24], [60, 18], [50, 19], [42, 25], [42, 40], [45, 62], [50, 86]]],
+  3: [[[76, 26], [71, 17], [65, 26], [60, 17], [54, 26], [48, 19], [42, 26], [42, 42], [45, 63], [50, 86]]],
+  4: [[[62, 16], [49, 19], [42, 28], [47, 37], [56, 40], [45, 45], [38, 55], [42, 67], [54, 75], [66, 82]]],
+  5: [[[50, 20], [60, 33], [67, 51], [63, 69], [50, 78], [37, 69], [33, 51], [40, 33], [50, 20]]],
+  6: [[[32, 22], [42, 22], [51, 23], [53, 44], [55, 65], [58, 86]]],
+  7: [[[70, 16], [64, 38], [57, 60], [50, 84], [43, 60], [36, 38], [30, 18]]],
+  8: [[[70, 86], [63, 62], [56, 40], [50, 16], [44, 40], [37, 62], [30, 86]]],
+  9: [[[47, 44], [38, 36], [39, 22], [50, 15], [59, 23], [60, 40], [61, 62], [64, 86]]],
+  10: [[[34, 18], [35, 40], [36, 62], [37, 84]], [[68, 60]]],
 };
 function spline(pts, step = 1.6) {
+  if (pts.length === 1) return pts;
   const out = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
@@ -649,8 +696,9 @@ function spline(pts, step = 1.6) {
   }
   out.push(pts[pts.length - 1]); return out;
 }
-const TPL = {}; for (const d in DIGIT_PATHS) TPL[d] = spline(DIGIT_PATHS[d]);
+const TPL = {}; for (const d in DIGIT_PATHS) TPL[d] = DIGIT_PATHS[d].map(st => spline(st));
 function arrowHeads(pts) {
+  if (pts.length < 6) return '';
   const out = []; const total = pts.length;
   [.14, .58].forEach(f => {
     const i = Math.floor(total * f), a = pts[Math.max(0, i - 2)], b = pts[Math.min(total - 1, i + 2)], c = pts[i];
@@ -660,7 +708,8 @@ function arrowHeads(pts) {
   return out.join('');
 }
 function actTrace(stage, d, stages, api) {
-  let m = 0, si = 0;
+  let m = 0, si = 0, k = 0;
+  const strokes = TPL[d];
   const first = stages[0] === 3 ? 'trace.free' : 'trace.start';
   askBar(stage, d === 0 ? 'trace.zero' : first, d === 0 ? 'الصفر نقطة: المس النقطة' : stages[0] === 3 ? 'اكتب الرقم ' + AR(d) + ' وحدك' : 'ابدأ من النقطة الحمراء');
   const area = el('div', 'area'); stage.append(area);
@@ -670,50 +719,62 @@ function actTrace(stage, d, stages, api) {
   const tb = el('div', 'tbox'); wrap.append(tb, model);
   const guide = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); guide.setAttribute('viewBox', '0 0 100 100');
   const cv = document.createElement('canvas'); tb.append(guide, cv);
-  let ctx, W = 0;
-  const fit = () => { const r = tb.getBoundingClientRect(); W = r.width; const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = W * dpr; ctx = cv.getContext('2d'); ctx.setTransform(dpr * W / 100, 0, 0, dpr * W / 100, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; };
-  fit(); const ro = new ResizeObserver(() => { fit(); }); ro.observe(tb);
-  const tpl = TPL[d];
+  let ctx;
+  let done = []; // finished strokes' ink for this stage
+  let pts = [], prog = 0, drawing = false;
+  const fit = () => { const r = tb.getBoundingClientRect(); const W = r.width; const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = W * dpr; ctx = cv.getContext('2d'); ctx.setTransform(dpr * W / 100, 0, 0, dpr * W / 100, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; ink(); };
   const drawGuide = () => {
     const sNo = stages[si];
-    if (d === 0) { guide.innerHTML = `<circle cx="50" cy="52" r="5" fill="${sNo === 3 ? '#E5E5EA' : '#EF6B6B'}"/>`; return; }
-    const path = 'M' + tpl.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
-    guide.innerHTML = (sNo === 1 ? `<path d="${path}" fill="none" stroke="#C7C7CC" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round"/>${arrowHeads(tpl)}`
-      : sNo === 2 ? `<path d="${path}" fill="none" stroke="#EDEDF0" stroke-width="7" stroke-linecap="round"/>` : '')
-      + (sNo !== 3 ? `<circle cx="${tpl[0][0]}" cy="${tpl[0][1]}" r="3.6" fill="#EF6B6B"/>` : '');
-    model.querySelectorAll('.steps i').forEach((x, k) => x.classList.toggle('on', k < si));
+    let g = '';
+    strokes.forEach((tp, i) => {
+      if (tp.length === 1) { g += `<circle cx="${tp[0][0]}" cy="${tp[0][1]}" r="4.6" fill="${sNo === 3 ? 'none' : i === k ? '#EF6B6B' : '#D1D1D6'}"/>`; return; }
+      const path = 'M' + tp.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
+      if (sNo === 1) g += `<path d="${path}" fill="none" stroke="#C7C7CC" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round"/>${arrowHeads(tp)}`;
+      else if (sNo === 2) g += `<path d="${path}" fill="none" stroke="#EDEDF0" stroke-width="7" stroke-linecap="round"/>`;
+      if (sNo !== 3 && i === k) g += `<circle cx="${tp[0][0]}" cy="${tp[0][1]}" r="3.6" fill="#EF6B6B"/>`;
+    });
+    guide.innerHTML = g;
+    model.querySelectorAll('.steps i').forEach((x, j) => x.classList.toggle('on', j < si));
   };
+  const line = p => { if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], 4, 0, 7); ctx.fill(); return; } ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); };
+  function ink() { if (!ctx) return; ctx.clearRect(0, 0, 100, 100); ctx.strokeStyle = ctx.fillStyle = '#2F7CF6'; ctx.lineWidth = 6; done.forEach(line); if (pts.length) line(pts); }
+  fit(); const ro = new ResizeObserver(fit); ro.observe(tb);
   drawGuide();
-  let pts = [], prog = 0, drawing = false, failed = false;
   const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; };
-  const ink = () => { ctx.clearRect(0, 0, 100, 100); ctx.strokeStyle = '#2F7CF6'; ctx.lineWidth = 6; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); if (pts.length === 1) { ctx.fillStyle = '#2F7CF6'; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 4, 0, 7); ctx.fill(); } };
-  const reset = (msg) => { pts = []; prog = 0; drawing = false; setTimeout(() => ctx && ctx.clearRect(0, 0, 100, 100), msg ? 350 : 0); if (msg) { m++; wrong(tb); say('retry'); } };
-  const stageDone = () => {
-    drawing = false; fx('ok'); si++;
-    model.querySelectorAll('.steps i').forEach((x, k) => x.classList.toggle('on', k < si));
+  const fail = () => { pts = []; prog = 0; drawing = false; done = []; k = 0; m++; wrong(tb); say('retry'); setTimeout(() => { ink(); drawGuide(); }, 300); };
+  const strokeDone = () => {
+    done.push(pts); pts = []; drawing = false; k++; ink();
+    if (k < strokes.length) { fx('pop'); drawGuide(); return; }
+    fx('ok'); si++; k = 0;
+    model.querySelectorAll('.steps i').forEach((x, j) => x.classList.toggle('on', j < si));
     if (si >= stages.length) { praise(); ro.disconnect(); api.done(Math.min(m, 3)); return; }
-    setTimeout(() => { reset(); drawGuide(); say('trace.faint'); }, 700);
+    setTimeout(() => { done = []; ink(); drawGuide(); say('trace.faint'); }, 700);
   };
   const TOL = 11;
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
-    const p = P(e); const sNo = stages[si];
-    if (d === 0) { if (Math.hypot(p[0] - 50, p[1] - 52) < 14) { pts = [p]; ink(); stageDone(); } else { m++; wrong(tb); } return; }
-    if (sNo !== 3 && Math.hypot(p[0] - tpl[0][0], p[1] - tpl[0][1]) > 14) { wrong(tb); say('trace.start'); return; }
-    drawing = true; failed = false; pts = [p]; prog = 0; ink();
+    const p = P(e), sNo = stages[si], tp = strokes[k];
+    if (tp.length === 1) { // a dot
+      if (Math.hypot(p[0] - tp[0][0], p[1] - tp[0][1]) < (sNo === 3 ? 22 : 14)) { pts = [p]; strokeDone(); } else { m++; wrong(tb); }
+      return;
+    }
+    if (sNo !== 3 && Math.hypot(p[0] - tp[0][0], p[1] - tp[0][1]) > 14) { wrong(tb); say('trace.start'); return; }
+    drawing = true; pts = [p]; prog = 0; ink();
   });
   cv.addEventListener('pointermove', e => {
     if (!drawing) return; const p = P(e); pts.push(p); ink();
     if (stages[si] === 3) return;
+    const tp = strokes[k];
     let best = -1, bd = 1e9;
-    for (let j = prog; j < Math.min(tpl.length, prog + 14); j++) { const dd = Math.hypot(p[0] - tpl[j][0], p[1] - tpl[j][1]); if (dd < bd) { bd = dd; best = j; } }
+    for (let j = prog; j < Math.min(tp.length, prog + 14); j++) { const dd = Math.hypot(p[0] - tp[j][0], p[1] - tp[j][1]); if (dd < bd) { bd = dd; best = j; } }
     if (bd < TOL) prog = Math.max(prog, best);
-    else { let gd = 1e9; for (let j = Math.max(0, prog - 4); j < tpl.length; j++) gd = Math.min(gd, Math.hypot(p[0] - tpl[j][0], p[1] - tpl[j][1])); if (gd > TOL * 1.9) { failed = true; reset(true); } }
+    else { let gd = 1e9; for (let j = Math.max(0, prog - 4); j < tp.length; j++) gd = Math.min(gd, Math.hypot(p[0] - tp[j][0], p[1] - tp[j][1])); if (gd > TOL * 1.9) fail(); }
   });
   const end = () => {
     if (!drawing) return; drawing = false;
-    if (stages[si] === 3) { if (freeMatch(pts, tpl)) stageDone(); else reset(true); return; }
-    if (prog >= tpl.length - 4) stageDone(); else reset(true);
+    const tp = strokes[k];
+    if (stages[si] === 3) { if (freeMatch(pts, tp)) strokeDone(); else fail(); return; }
+    if (prog >= tp.length - 4) strokeDone(); else fail();
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 }
@@ -738,8 +799,8 @@ function freeMatch(user, tpl) {
 }
 
 /* ---------- 5) listen & choose (اسمع واختر) ---------- */
-for (let n = 1; n <= 5; n++) ph('listen.num.' + n, 'أَيْنَ الصّورَةُ الّتي فيها ' + WORDS[n] + '؟');
-for (let n = 0; n <= 5; n++) ph('listen.digit.' + n, 'أَيْنَ العَدَدُ ' + WORDS[n] + '؟');
+for (let n = 1; n <= 10; n++) ph('listen.num.' + n, 'أَيْنَ الصّورَةُ الّتي فيها ' + WORDS[n] + '؟');
+for (let n = 0; n <= 10; n++) ph('listen.digit.' + n, 'أَيْنَ العَدَدُ ' + WORDS[n] + '؟');
 ph('listen.equal', 'أَيْنَ الصّورَةُ الّتي فيها التُّفّاحُ يُساوي الكُمَّثْرى؟');
 ph('listen.more', 'أَيْنَ الصّورَةُ الّتي فيها التُّفّاحُ أَكْثَرُ مِنَ الكُمَّثْرى؟');
 ph('listen.less', 'أَيْنَ الصّورَةُ الّتي فيها التُّفّاحُ أَقَلُّ مِنَ الكُمَّثْرى؟');
@@ -747,11 +808,13 @@ function actListen(stage, kind, arg, api) {
   let m = 0, id, opts = [];
   if (kind === 'num') {
     const n = +arg; id = 'listen.num.' + n; const e = pick(KINDS).e;
-    const vals = [n, ...shuffle([1, 2, 3, 4, 5].filter(x => x !== n)).slice(0, 2)];
+    const near = n > 5 ? [n - 2, n - 1, n + 1, n + 2].filter(x => x >= 1 && x <= 10) : [1, 2, 3, 4, 5].filter(x => x !== n);
+    const vals = [n, ...shuffle(near).slice(0, 2)];
     opts = vals.map(v => ({ ok: v === n, html: `<div class="em">${e.repeat(v)}</div>`, v }));
   } else if (kind === 'digit') {
     const n = +arg; id = 'listen.digit.' + n;
-    const vals = [n, ...shuffle([0, 1, 2, 3, 4, 5].filter(x => x !== n && (x !== 0 || S.sr['count.0']))).slice(0, 2)];
+    const near = n > 5 ? [6, 7, 8, 9, 10, 1, 4].filter(x => x !== n) : [0, 1, 2, 3, 4, 5].filter(x => x !== n && (x !== 0 || S.sr['count.0']));
+    const vals = [n, ...shuffle(near).slice(0, 2)];
     opts = vals.map(v => ({ ok: v === n, html: AR(v), cls: 'dgt', v }));
   } else {
     id = 'listen.' + kind;
@@ -774,7 +837,7 @@ function actListen(stage, kind, arg, api) {
 }
 
 /* ---------- 3b) build a picture (أرسم صورة) ---------- */
-for (let n = 1; n <= 5; n++) ph('build.' + n, 'المِسِ البِرْكَةَ وَضَعْ ' + WORDS[n] + ' بَطّات. ثُمَّ اضْغَطْ تَمّ');
+for (let n = 1; n <= 10; n++) ph('build.' + n, 'المِسِ البِرْكَةَ وَضَعْ ' + WORDS[n] + ' بَطّات. ثُمَّ اضْغَطْ تَمّ');
 ph('build.check', 'عُدَّ البَطّاتِ مَرَّةً ثانِيَة');
 function actBuild(stage, n, api) {
   let m = 0;
@@ -785,7 +848,7 @@ function actBuild(stage, n, api) {
   let ducks = [];
   pond.addEventListener('pointerdown', e => {
     if (e.target.closest('.obj')) return;
-    if (ducks.length >= 9) return;
+    if (ducks.length >= 13) return;
     const r = pond.getBoundingClientRect();
     const o = el('button', 'obj', '🦆'); o.style.left = ((e.clientX - r.left) / r.width * 100) + '%'; o.style.top = ((e.clientY - r.top) / r.height * 100) + '%';
     o.onclick = ev => { ev.stopPropagation(); o.remove(); ducks = ducks.filter(x => x !== o); fx('pop'); };
@@ -796,8 +859,8 @@ function actBuild(stage, n, api) {
 
 /* ---------- challenge: compare two numbers ---------- */
 ph('numcmp', 'أَيُّ العَدَدَيْنِ أَكْبَر؟');
-function actNumCmp(stage, api) {
-  let m = 0; let a = 1 + rnd(5), b; do { b = rnd(6); } while (b === a);
+function actNumCmp(stage, max, api) {
+  let m = 0; let a = 1 + rnd(max), b; do { b = rnd(max + 1); } while (b === a);
   askBar(stage, 'numcmp', 'أي العددين أكبر؟');
   const area = el('div', 'area'); stage.append(area);
   const og = el('div', 'opts'); og.style.setProperty('--n', 2); area.append(og);
@@ -806,6 +869,206 @@ function actNumCmp(stage, api) {
     bt.onclick = () => { og.querySelectorAll('.dots').forEach(x => x.style.opacity = 1); if (v === Math.max(a, b)) { bt.classList.add('good'); praise(); api.done(m); } else { m++; wrong(bt); } };
     og.append(bt);
   });
+}
+
+/* ---------- 6) where is it? (وين هو؟) — فوق/تحت، أعلى/أوسط/أسفل، قبل/بعد ---------- */
+const AB_PAIRS = [
+  { a: '🐒', an: 'القِرْد', o: '🍌', on: 'المَوْزَةَ', f: 1 }, { a: '🌳', an: 'الشَّجَرَة', o: '🐦', on: 'العُصْفورَ', f: 0 },
+  { a: '☁️', an: 'الغَيْمَة', o: '✈️', on: 'الطّائِرَةَ', f: 1 }, { a: '🌿', an: 'النَّبْتَة', o: '🐟', on: 'السَّمَكَةَ', f: 1 },
+  { a: '🪑', an: 'الكُرْسِيّ', o: '🐱', on: 'القِطَّةَ', f: 1 }, { a: '🛏️', an: 'السَّرير', o: '🧸', on: 'الدُّبَّ', f: 0 }];
+AB_PAIRS.forEach((p, i) => ['above', 'below'].forEach(w => ph(`where.ab.${i}.${w}`, `المِسْ ${p.on} ${p.f ? 'الّتي' : 'الّذي'} ${w === 'above' ? 'فَوْقَ' : 'تَحْتَ'} ${p.an}`)));
+const STACK_KINDS = [{ k: 'cap', n: 'القُبَّعَةَ', f: 1 }, { k: 'box', n: 'الصُّنْدوقَ', f: 0 }, { k: 'cup', n: 'الكوبَ', f: 0 }];
+const POS = { top: 'في الأَعْلى', middle: 'في الوَسَط', bottom: 'في الأَسْفَل' };
+STACK_KINDS.forEach((k, i) => Object.keys(POS).forEach(p => ph(`where.stack.${i}.${p}`, `المِسِ ${k.n} ${k.f ? 'الّتي' : 'الّذي'} ${POS[p]}`)));
+const ANIMALS = [{ e: '🐄', n: 'البَقَرَة' }, { e: '🐑', n: 'الخَروف' }, { e: '🐐', n: 'الماعِز' }, { e: '🐎', n: 'الحِصان' }, { e: '🐓', n: 'الدّيك' }, { e: '🐕', n: 'الكَلْب' }, { e: '🦆', n: 'البَطَّة' }, { e: '🐈', n: 'القِطَّة' }];
+ANIMALS.forEach((a, i) => { ph(`where.line.b.${i}`, `المِسِ الحَيَوانَ الّذي قَبْلَ ${a.n}`); ph(`where.line.a.${i}`, `المِسِ الحَيَوانَ الّذي بَعْدَ ${a.n}`); });
+ph('where.lineHint', 'الحَيَواناتُ ذاهِبَةٌ إلى البَيْت. الّذي قَبْلُ يَصِلُ أَوَّلًا');
+function actWhere(stage, kind, api) {
+  let m = 0;
+  const area = el('div', 'area'); 
+  const ok = (node) => { node.classList.add('good'); praise(); api.done(m); };
+  const bad = (node) => { m++; wrong(node); };
+  if (kind === 'ab' || kind === 'ab4') {
+    const pi = rnd(AB_PAIRS.length), P = AB_PAIRS[pi], n = kind === 'ab4' ? 4 : 3;
+    const want = pick(['above', 'below']), other = want === 'above' ? 'below' : 'above';
+    const odd = rnd(n);
+    askBar(stage, `where.ab.${pi}.${want}`); stage.append(area);
+    const row = el('div', 'wcols'); area.append(row);
+    for (let i = 0; i < n; i++) {
+      const pos = i === odd ? want : other;
+      const col = el('button', 'wcol');
+      col.innerHTML = `<span class="wo">${pos === 'above' ? P.o : ''}</span><span class="wa">${P.a}</span><span class="wo">${pos === 'below' ? P.o : ''}</span>`;
+      col.onclick = () => i === odd ? ok(col) : bad(col);
+      row.append(col);
+    }
+    return;
+  }
+  if (kind === 'stack' || kind === 'stack4') {
+    const ki = rnd(STACK_KINDS.length), K = STACK_KINDS[ki], n = kind === 'stack4' ? 4 : 3;
+    const want = n === 4 ? pick(['top', 'bottom']) : pick(['top', 'middle', 'bottom']);
+    const idx = want === 'top' ? 0 : want === 'bottom' ? n - 1 : 1;
+    askBar(stage, `where.stack.${ki}.${want}`); stage.append(area);
+    const st = el('div', 'stackv'); area.append(st);
+    shuffle(Object.keys(COLORS)).slice(0, n).forEach((c, i) => {
+      const html = K.k === 'box' ? `<svg viewBox="0 0 64 40"><rect x="4" y="4" width="56" height="32" rx="4" fill="${COLORS[c]}" stroke="${shade(COLORS[c], .78)}" stroke-width="3"/><path d="M4 14h56" stroke="${shade(COLORS[c], .78)}" stroke-width="2"/></svg>` : THINGS[K.k](COLORS[c]);
+      const b = el('button', 'sit', html);
+      b.onclick = () => i === idx ? ok(b) : bad(b);
+      st.append(b);
+    });
+    return;
+  }
+  // line: animals walking to the house on the left; "before" = nearer the house
+  const n = kind === 'line5' ? 5 : 3;
+  const ids = shuffle(ANIMALS.map((_, i) => i)).slice(0, n);
+  const mid = 1 + rnd(n - 2), dir = pick(['b', 'a']);
+  const target = dir === 'b' ? mid - 1 : mid + 1;
+  askBar(stage, `where.line.${dir}.${ids[mid]}`); stage.append(area);
+  const row = el('div', 'lrow'); row.style.direction = 'ltr'; area.append(row);
+  row.append(el('span', 'house', '🏠'));
+  ids.forEach((ai, i) => {
+    const b = el('button', 'anim', `<span>${ANIMALS[ai].e}</span><small>${ANIMALS[ai].n.replace(/[ً-ْ]/g, '')}</small>`);
+    b.onclick = () => i === target ? ok(b) : bad(b);
+    row.append(b);
+  });
+  area.append(el('div', 'note', '← الحيوانات ذاهبة إلى البيت'));
+}
+
+/* ---------- 7) patterns (الأنماط): أكمل، أنشئ، اعرض بطريقة أخرى ---------- */
+ph('pattern.next', 'ما الّذي يَأْتي بَعْدُ في النَّمَط؟ المِسْه');
+ph('pattern.create', 'اصْنَعْ نَمَطًا. المِسِ الأَشْكالَ لِتَمْلَأَ المُرَبَّعات، ثُمَّ اضْغَطْ تَمّ');
+ph('pattern.translate', 'اعْرِضْ هذا النَّمَطَ بِالأَلْوان. المِسِ اللَّوْنَ لِتَمْلَأَ المُرَبَّعات');
+ph('pattern.bad', 'هذا لَيْسَ نَمَطًا بَعْد. حاوِلْ مَرَّةً ثانِيَة');
+const UNIT_OF = { ab: [0, 1], aab: [0, 0, 1], abb: [0, 1, 1], abc: [0, 1, 2] };
+function tokHtml(t) { return PAT_TOK[t](); }
+function isPattern(seq, need) {
+  for (const p of [2, 3]) {
+    if (p >= seq.length) continue;
+    let ok = true; for (let i = p; i < seq.length; i++) if (seq[i] !== seq[i - p]) { ok = false; break; }
+    const used = new Set(seq.slice(0, p)).size;
+    if (ok && used >= 2 && used >= need) return true;
+  }
+  return false;
+}
+function actPattern(stage, mode, api) {
+  let m = 0;
+  if (mode === 'create' || mode === 'create3' || mode === 'translate') return patternBuild(stage, mode, api);
+  const type = mode === 'next' ? pick(['ab', 'aab', 'abb']) : mode;
+  const toks = shuffle(Object.keys(PAT_TOK)).slice(0, type === 'abc' ? 3 : 2);
+  const unit = UNIT_OF[type].map(i => toks[i]);
+  const shown = unit.length * 2 + (type === 'ab' ? 1 : 0), blanks = 2;
+  const seq = Array.from({ length: shown + blanks }, (_, i) => unit[i % unit.length]);
+  askBar(stage, 'pattern.next'); const area = el('div', 'area'); stage.append(area);
+  const row = el('div', 'patrow'); area.append(row);
+  const cells = seq.map((t, i) => { const c = el('div', 'pt' + (i >= shown ? ' blank' : ''), i < shown ? tokHtml(t) : '?'); row.append(c); return c; });
+  let at = shown;
+  const choices = shuffle([...new Set(toks)].concat(type === 'abc' ? [] : [pick(Object.keys(PAT_TOK).filter(t => !toks.includes(t)))]));
+  const ch = el('div', 'choices'); area.append(ch);
+  choices.forEach(t => {
+    const b = el('button', 'dg pchoice', tokHtml(t));
+    b.onclick = () => {
+      if (t === seq[at]) { cells[at].classList.remove('blank'); cells[at].innerHTML = tokHtml(t); cells[at].classList.add('pop'); fx('pop'); at++; if (at >= seq.length) { praise(); api.done(m); } }
+      else { m++; wrong(b); }
+    };
+    ch.append(b);
+  });
+}
+const TR_PAIRS = [['👧', '👦'], ['🐱', '🐶'], ['⭐', '🌙'], ['🍎', '🍌'], ['🙋', '🧍']];
+function patternBuild(stage, mode, api) {
+  let m = 0;
+  const n3 = mode === 'create3';
+  const toks = shuffle(Object.keys(PAT_TOK)).slice(0, n3 ? 3 : 2);
+  const N = n3 ? 6 : 6;
+  askBar(stage, mode === 'translate' ? 'pattern.translate' : 'pattern.create');
+  const area = el('div', 'area'); stage.append(area);
+  let model = null;
+  if (mode === 'translate') {
+    const pr = pick(TR_PAIRS), type = pick(['ab', 'aab', 'abb']);
+    model = Array.from({ length: N }, (_, i) => UNIT_OF[type][i % UNIT_OF[type].length]);
+    const top = el('div', 'patrow emo'); model.forEach(i => top.append(el('div', 'pt', pr[i]))); area.append(top);
+  }
+  const row = el('div', 'patrow'); area.append(row);
+  const slots = Array.from({ length: N }, () => { const c = el('div', 'pt blank', ''); row.append(c); return c; });
+  const seq = [];
+  const pal = el('div', 'choices'); area.append(pal);
+  toks.forEach(t => {
+    const b = el('button', 'dg pchoice', tokHtml(t));
+    b.onclick = () => { if (seq.length >= N) return; slots[seq.length].classList.remove('blank'); slots[seq.length].innerHTML = tokHtml(t); seq.push(t); fx('pop'); };
+    pal.append(b);
+  });
+  const bar = el('div', 'answers');
+  const undo = el('button', 'ans', '⌫'); undo.setAttribute('aria-label', 'امسح');
+  undo.onclick = () => { if (!seq.length) return; seq.pop(); slots[seq.length].innerHTML = ''; slots[seq.length].classList.add('blank'); fx('tap'); };
+  const done = el('button', 'go green', 'تمّ ✓');
+  done.onclick = () => {
+    let good;
+    if (seq.length < N) good = false;
+    else if (model) { const map = {}, back = {}; good = model.every((mi, i) => { const t = seq[i]; if (map[mi] == null && back[t] == null) { map[mi] = t; back[t] = mi; } return map[mi] === t && back[t] === mi; }); }
+    else good = isPattern(seq, n3 ? 3 : 2);
+    if (good) { done.classList.add('good'); praise(); api.done(m); }
+    else { m++; wrong(row); say(seq.length < N ? 'retry' : 'pattern.bad'); }
+  };
+  bar.append(undo, done); area.append(bar);
+}
+
+/* ---------- 8) order numbers (رتّب الأعداد) ---------- */
+ph('order.tap', 'رَتِّبِ الأَعْدادَ مِنَ الأَصْغَرِ إلى الأَكْبَر. المِسِ الأَصْغَرَ أَوَّلًا');
+ph('order.missing', 'ما العَدَدُ النّاقِص؟');
+function actOrder(stage, mode, api) {
+  let m = 0;
+  const area = el('div', 'area');
+  if (mode === 'missing') {
+    const s0 = rnd(7), seq = [0, 1, 2, 3, 4].map(i => s0 + i), hole = 1 + rnd(3), ans = seq[hole];
+    askBar(stage, 'order.missing'); stage.append(area);
+    const row = el('div', 'numrow'); area.append(row);
+    seq.forEach((v, i) => row.append(el('div', 'ncard' + (i === hole ? ' blank' : ''), i === hole ? '?' : `${AR(v)}<span class="dots">${'<i></i>'.repeat(v)}</span>`)));
+    const opts = shuffle([ans, ...shuffle([ans - 2, ans - 1, ans + 1, ans + 2].filter(x => x >= 0 && x <= 10)).slice(0, 2)]);
+    const ch = el('div', 'choices'); area.append(ch);
+    [...new Set(opts)].forEach(v => {
+      const b = el('button', 'dg', AR(v));
+      b.onclick = () => { if (v === ans) { const c = row.children[hole]; c.classList.remove('blank'); c.innerHTML = `${AR(v)}<span class="dots">${'<i></i>'.repeat(v)}</span>`; b.classList.add('good'); say('n.' + v); setTimeout(praise, 500); api.done(m); } else { m++; wrong(b); say('n.' + v); } };
+      ch.append(b);
+    });
+    return;
+  }
+  const k = mode === 'tap6' ? 6 : 4;
+  const nums = shuffle(Array.from({ length: 11 }, (_, i) => i)).slice(0, k).sort((a, b) => a - b);
+  askBar(stage, 'order.tap'); stage.append(area);
+  const slots = el('div', 'numrow'); area.append(slots);
+  const sl = nums.map(() => { const c = el('div', 'ncard blank', ''); slots.append(c); return c; });
+  const pool = el('div', 'numrow pool'); area.append(pool);
+  let at = 0;
+  shuffle(nums).forEach(v => {
+    const b = el('button', 'ncard', `${AR(v)}<span class="dots">${'<i></i>'.repeat(v)}</span>`);
+    b.onclick = () => {
+      if (v === nums[at]) { sl[at].classList.remove('blank'); sl[at].innerHTML = b.innerHTML; b.style.visibility = 'hidden'; say('n.' + v, { rate: 1 }); at++; if (at === k) { setTimeout(praise, 500); api.done(m); } }
+      else { m++; wrong(b); }
+    };
+    pool.append(b);
+  });
+}
+
+/* ---------- 9) ordinal numbers (العدد الترتيبي) ---------- */
+const ORD_KINDS = [{ e: '🐇', n: 'الأَرْنَبَ', g: '🥕' }, { e: '🐥', n: 'الكَتْكوتَ', g: '🌾' }, { e: '🐎', n: 'الحِصانَ', g: '🌾' }, { e: '🐑', n: 'الخَروفَ', g: '🌿' }];
+ORD_KINDS.forEach((k, i) => { for (let j = 1; j <= 10; j++) ph(`ordinal.${i}.${j}`, `المِسِ ${k.n} ${ORD[j]}`); });
+ph('ordinal.hint', 'الأَوَّلُ هُوَ الأَقْرَبُ إلى الطَّعام');
+function actOrdinal(stage, n, api) {
+  let m = 0;
+  const ki = rnd(ORD_KINDS.length), K = ORD_KINDS[ki], want = 1 + rnd(n);
+  askBar(stage, `ordinal.${ki}.${want}`, `المس ${K.n.replace(/[ً-ْ]/g, '')} ${ORD[want].replace(/[ً-ْ]/g, '')}`);
+  const area = el('div', 'area'); stage.append(area);
+  const row = el('div', 'ordrow'); area.append(row); // RTL: first child sits at the right, next to the food
+  row.append(el('span', 'goal', K.g));
+  const w = Math.max(30, Math.min(58, Math.floor((Math.min(innerWidth, 640) - 40) / (n + 1)) - 4));
+  for (let i = 1; i <= n; i++) {
+    const b = el('button', 'ordit', `<span style="font-size:${Math.round(w * .78)}px">${K.e}</span><small></small>`);
+    b.style.width = w + 'px';
+    b.onclick = () => {
+      if (i === want) { b.classList.add('good'); b.querySelector('small').textContent = ORD[i].replace(/[ً-ْ]/g, ''); praise(); api.done(m); }
+      else { m++; wrong(b); b.querySelector('small').textContent = ORD[i].replace(/[ً-ْ]/g, ''); setTimeout(() => { b.querySelector('small').textContent = ''; }, 1200); }
+    };
+    row.append(b);
+  }
+  area.append(el('div', 'note', 'الأول هو الأقرب إلى الطعام'));
 }
 
 /* ---------- word cards (بطاقات) ---------- */
