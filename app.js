@@ -1,4 +1,5 @@
-/* رياضيات أولى — offline learning games for Grade 1 Math (Saudi), Units 1–2.
+/* رياضيات أولى — offline learning games for Grade 1 Math (Saudi): math, science, English.
+   math2.js, science.js and english2.js add their lessons through window.EXT (loaded before this file).
    No network, no analytics: everything stays in this browser (localStorage + IndexedDB). */
 (() => {
 'use strict';
@@ -11,8 +12,9 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const WORDS = ['صِفْر', 'واحِد', 'اثْنان', 'ثَلاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمانِيَة', 'تِسْعَة', 'عَشَرَة'];
-const WORDS_PLAIN = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+const WORDS = ['صِفْر', 'واحِد', 'اثْنان', 'ثَلاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمانِيَة', 'تِسْعَة', 'عَشَرَة',
+  'أَحَدَ عَشَر', 'اثْنا عَشَر', 'ثَلاثَةَ عَشَر', 'أَرْبَعَةَ عَشَر', 'خَمْسَةَ عَشَر', 'سِتَّةَ عَشَر', 'سَبْعَةَ عَشَر', 'ثَمانِيَةَ عَشَر', 'تِسْعَةَ عَشَر', 'عِشْرون'];
+const WORDS_PLAIN = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر', 'عشرون'];
 const ORD = ['', 'الأَوَّل', 'الثّاني', 'الثّالِث', 'الرّابِع', 'الخامِس', 'السّادِس', 'السّابِع', 'الثّامِن', 'التّاسِع', 'العاشِر'];
 const star = on => `<svg viewBox="0 0 24 24"><use href="#i-${on ? 'star' : 'star0'}"/></svg>`;
 const icon = id => `<svg viewBox="0 0 24 24"><use href="#i-${id}"/></svg>`;
@@ -105,7 +107,7 @@ ph('trace.faint', 'اكْتُبِ الرَّقْمَ مَرَّةً ثانِيَ
 ph('trace.free', 'اكْتُبِ الرَّقْمَ وَحْدَك');
 ph('trace.zero', 'الصِّفْرُ نُقْطَة. المِسِ النُّقْطَة');
 ph('cards.next', 'اضْغَطْ على السَّهْمِ لِلْبِطاقَةِ التّالِيَة');
-for (let n = 0; n <= 10; n++) ph('n.' + n, WORDS[n]);
+for (let n = 0; n <= 20; n++) ph('n.' + n, WORDS[n]);
 
 let voices = [], arVoice = null, enVoice = null;
 const loadVoices = () => {
@@ -226,9 +228,11 @@ const CARDS = {
   'vocab.ordinal': { word: 'العَدَدُ التَّرْتيبيّ', say: ph('c.ordinal', 'العَدَدُ التَّرْتيبيّ: الأَوَّل، الثّاني، الثّالِث'), vis: () => `<div style="font-size:38px">🥕🐇🐇🐇</div><div style="font-size:18px;font-weight:800">الأول · الثاني · الثالث</div>`, mean: 'يخبرنا عن المكان في الصف' },
   'vocab.number': { word: 'العَدَد', say: ph('c.number', 'العَدَدُ يُخْبِرُنا كَمْ شَيْئًا عِنْدَنا'), vis: () => `<div style="font-size:46px">⚽⚽</div><div class="dig" style="font-size:60px">٢</div>`, mean: 'يخبرنا كم شيئًا عندنا' },
 };
-for (let n = 0; n <= 10; n++) CARDS['num.' + n] = {
+// ten-frames (الإطارات العشرية), as in the book: first frame fills up, the rest goes in the second
+function tenFrames(n, e = '', small) { return `<div class="tfs${small ? ' sm' : ''}">${[0, 10].map(o => `<div class="tf">${Array.from({ length: 10 }, (_, i) => `<i class="${o + i < n ? 'on' : ''}">${o + i < n ? e : ''}</i>`).join('')}</div>`).join('')}</div>`; }
+for (let n = 0; n <= 20; n++) CARDS['num.' + n] = {
   word: WORDS[n], dig: AR(n), say: ph('c.n' + n, n === 0 ? 'صِفْر: لا شَيْء' : WORDS[n]),
-  vis: () => n === 0 ? `<div style="font-size:64px;opacity:.9">🫙</div>` : `<div class="dots">${'<i></i>'.repeat(n)}</div><div style="font-size:42px">${'🦆'.repeat(n)}</div>`,
+  vis: () => n > 10 ? tenFrames(n, pick(['⚽', '🥕', '🍎', '🌼'])) : n === 0 ? `<div style="font-size:64px;opacity:.9">🫙</div>` : `<div class="dots">${'<i></i>'.repeat(n)}</div><div style="font-size:42px">${'🦆'.repeat(n)}</div>`,
   mean: n === 0 ? 'لا شيء' : ''
 };
 function stackVis(hi) { return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${['red', 'green', 'blue'].map((c, i) => `<span style="width:${i === hi ? 74 : 64}px;height:30px;border-radius:8px;background:${COLORS[c]};${i === hi ? 'outline:3px solid var(--ink)' : ''}"></span>`).join('')}</div>`; }
@@ -237,39 +241,41 @@ function patVis(seq) { return `<div style="display:flex;gap:3px">${seq.map(t => 
 function rowsVis(a, na, b, nb) { return `<div style="font-size:36px;line-height:1.2">${a.repeat(na)}</div><div style="width:70%;height:2px;background:var(--line)"></div><div style="font-size:36px;line-height:1.2">${b.repeat(nb)}</div>`; }
 
 const MATH_LESSONS = [
-  { id: '1-1', u: 1, t: 'التصنيف وفق خاصية واحدة', p: '٨–٩', cards: ['vocab.sort'], acts: ['sort.color', 'sort.shape', 'sort.size', 'sort.color', 'sort.shape'], ch: 'sort.color3' },
-  { id: '1-2', u: 1, t: 'أحلّ المسألة: أمثّلها', p: '١٠–١١', acts: ['sort.produce', 'sort.shape', 'sort.produce', 'sort.size'], ch: 'sort.color3' },
-  { id: '1-3', u: 1, t: 'التصنيف وفق أكثر من خاصية', p: '١٢–١٣', acts: ['sort.two', 'sort.two', 'sort.two', 'sort.two'], ch: 'sort.twosize' },
-  { id: '1-4', u: 1, t: 'يساوي', p: '١٦–١٧', cards: ['vocab.equal'], acts: ['cmp.equal', 'cmp.equal', 'listen.equal', 'cmp.equal'], ch: 'cmp.equalbig' },
-  { id: '1-5', u: 1, t: 'أكثر من، أقل من', p: '١٨–١٩', cards: ['vocab.more', 'vocab.less'], acts: ['cmp.more', 'cmp.less', 'listen.more', 'cmp.more', 'listen.less', 'cmp.less'], ch: 'cmp.mixbig' },
-  { id: 'u1', u: 1, t: 'تحدّي الوحدة الأولى', p: '١٤–١٥ و ٢٠–٢٣', challenge: true, acts: ['sort.color', 'sort.two', 'cmp.equal', 'cmp.more', 'cmp.less', 'listen.more', 'sort.size', 'listen.equal'] },
-  { id: '2-1', u: 2, t: 'الأعداد ١، ٢، ٣', p: '٢٦–٢٧', cards: ['vocab.count', 'num.1', 'num.2', 'num.3'], acts: ['count.1', 'count.2', 'count.3', 'listen.num.2', 'count.3', 'listen.num.1'], ch: 'countx.3' },
-  { id: '2-2', u: 2, t: 'قراءة الأعداد ١، ٢، ٣ وكتابتها', p: '٢٨–٢٩', cards: ['vocab.number'], acts: ['write.1', 'write.2', 'write.3', 'listen.digit.2', 'listen.digit.3'], ch: 'writefree.2' },
-  { id: '2-3', u: 2, t: 'العددان ٤، ٥', p: '٣٠–٣١', cards: ['num.4', 'num.5'], acts: ['count.4', 'count.5', 'listen.num.4', 'count.5', 'listen.num.5', 'count.4'], ch: 'countx.5' },
-  { id: '2-4', u: 2, t: 'قراءة العددين ٤، ٥ وكتابتهما', p: '٣٤–٣٥', acts: ['write.4', 'write.5', 'listen.digit.4', 'listen.digit.5'], ch: 'writefree.4' },
-  { id: '2-5', u: 2, t: 'أحلّ المسألة: أرسم صورة', p: '٣٦–٣٧', acts: ['build.3', 'build.5', 'build.2', 'build.4'], ch: 'build.1' },
-  { id: '2-6', u: 2, t: 'قراءة العدد صفر وكتابته', p: '٣٨–٣٩', cards: ['num.0'], acts: ['count.0', 'write.0', 'count.2', 'count.0', 'listen.digit.0'], ch: 'countx.4' },
-  { id: 'u2', u: 2, t: 'تحدّي الوحدة الثانية', p: '٣٢–٣٣ و ٤٠–٤٣', challenge: true, acts: ['count.3', 'write.5', 'listen.digit.4', 'build.4', 'count.0', 'numcmp', 'numcmp', 'writefree.3'] },
-  { id: '3-1', u: 3, t: 'فوق، تحت', p: '٤٦–٤٧', cards: ['vocab.above', 'vocab.below'], acts: ['where.ab', 'where.ab', 'where.ab', 'where.ab'], ch: 'where.ab4' },
-  { id: '3-2', u: 3, t: 'أعلى، أوسط، أسفل', p: '٤٨–٤٩', cards: ['vocab.top', 'vocab.middle', 'vocab.bottom'], acts: ['where.stack', 'where.stack', 'where.stack', 'where.stack'], ch: 'where.stack4' },
-  { id: '3-3', u: 3, t: 'قبل، بعد', p: '٥٠–٥١', cards: ['vocab.before', 'vocab.after'], acts: ['where.line', 'where.line', 'where.line', 'where.line'], ch: 'where.line5' },
-  { id: '3-4', u: 3, t: 'تحديد الأنماط', p: '٥٤–٥٥', cards: ['vocab.pattern', 'vocab.unit'], acts: ['pattern.ab', 'pattern.aab', 'pattern.abb', 'pattern.ab'], ch: 'pattern.abc' },
-  { id: '3-5', u: 3, t: 'إنشاء الأنماط', p: '٥٦–٥٧', acts: ['pattern.next', 'pattern.create', 'pattern.next', 'pattern.create'], ch: 'pattern.abc' },
-  { id: '3-6', u: 3, t: 'أحلّ المسألة: أبحث عن نمط', p: '٥٨–٥٩', acts: ['pattern.translate', 'pattern.translate', 'pattern.translate'], ch: 'pattern.create3' },
-  { id: 'u3', u: 3, t: 'تحدّي الوحدة الثالثة', p: '٥٢–٥٣ و ٦٠–٦٣', challenge: true, acts: ['where.ab', 'where.stack', 'where.line', 'pattern.aab', 'pattern.translate', 'pattern.abb', 'where.line5', 'pattern.create'] },
-  { id: '4-1', u: 4, t: 'الأعداد ٦، ٧، ٨', p: '٦٦–٦٧', cards: ['num.6', 'num.7', 'num.8'], acts: ['count.6', 'count.7', 'count.8', 'listen.num.7', 'count.8', 'listen.num.6'], ch: 'countx.8' },
-  { id: '4-2', u: 4, t: 'قراءة الأعداد ٦، ٧، ٨ وكتابتها', p: '٦٨–٦٩', acts: ['write.6', 'write.7', 'write.8', 'listen.digit.7', 'listen.digit.8'], ch: 'writefree.7' },
-  { id: '4-3', u: 4, t: 'العددان ٩، ١٠', p: '٧٠–٧١', cards: ['num.9', 'num.10'], acts: ['count.9', 'count.10', 'listen.num.9', 'count.10', 'listen.num.10', 'count.9'], ch: 'countx.10' },
-  { id: '4-4', u: 4, t: 'قراءة العددين ٩، ١٠ وكتابتهما', p: '٧٢–٧٣', acts: ['write.9', 'write.10', 'listen.digit.9', 'listen.digit.10'], ch: 'writefree.9' },
-  { id: '4-5', u: 4, t: 'أحلّ المسألة: أرسم صورة', p: '٧٦–٧٧', acts: ['build.9', 'build.8', 'build.10', 'build.7', 'build.6'], ch: 'build.10' },
-  { id: '4-6', u: 4, t: 'مقارنة الأعداد حتى ١٠', p: '٧٨–٧٩', acts: ['cmp.mix10', 'cmp.mix10', 'cmp.mix10', 'numcmp10'], ch: 'numcmp10' },
-  { id: '4-7', u: 4, t: 'ترتيب الأعداد حتى ١٠', p: '٨٠–٨١', cards: ['vocab.order'], acts: ['order.missing', 'order.tap', 'order.missing', 'order.tap'], ch: 'order.tap6' },
-  { id: '4-8', u: 4, t: 'العدد الترتيبي', p: '٨٢–٨٣', cards: ['vocab.ordinal'], acts: ['ordinal.5', 'ordinal.6', 'ordinal.8', 'ordinal.8'], ch: 'ordinal.10' },
-  { id: 'u4', u: 4, t: 'تحدّي الوحدة الرابعة', p: '٧٤–٧٥ و ٨٤–٨٧', challenge: true, acts: ['count.9', 'write.8', 'build.7', 'cmp.mix10', 'order.missing', 'ordinal.10', 'listen.digit.10', 'pattern.abb'] },
+  { id: '1-1', u: 1, t: 'التصنيف وفق خاصية واحدة', p: '١٠–١١', cards: ['vocab.sort'], acts: ['sort.color', 'sort.shape', 'sort.size', 'sort.color', 'sort.shape'], ch: 'sort.color3' },
+  { id: '1-2', u: 1, t: 'أحلّ المسألة: أمثّلها', p: '١٢–١٣', acts: ['sort.produce', 'sort.shape', 'sort.produce', 'sort.size'], ch: 'sort.color3' },
+  { id: '1-3', u: 1, t: 'التصنيف وفق أكثر من خاصية', p: '١٤–١٥', acts: ['sort.two', 'sort.two', 'sort.two', 'sort.two'], ch: 'sort.twosize' },
+  { id: '1-4', u: 1, t: 'يساوي', p: '١٨–١٩', cards: ['vocab.equal'], acts: ['cmp.equal', 'cmp.equal', 'listen.equal', 'cmp.equal'], ch: 'cmp.equalbig' },
+  { id: '1-5', u: 1, t: 'أكثر من، أقل من', p: '٢٠–٢١', cards: ['vocab.more', 'vocab.less'], acts: ['cmp.more', 'cmp.less', 'listen.more', 'cmp.more', 'listen.less', 'cmp.less'], ch: 'cmp.mixbig' },
+  { id: 'u1', u: 1, t: 'تحدّي الوحدة الأولى', p: '١٦–١٧ و ٢٢–٢٤', challenge: true, acts: ['sort.color', 'sort.two', 'cmp.equal', 'cmp.more', 'cmp.less', 'listen.more', 'sort.size', 'listen.equal'] },
+  { id: '2-1', u: 2, t: 'الأعداد ١، ٢، ٣', p: '٢٨–٢٩', cards: ['vocab.count', 'num.1', 'num.2', 'num.3'], acts: ['count.1', 'count.2', 'count.3', 'listen.num.2', 'count.3', 'listen.num.1'], ch: 'countx.3' },
+  { id: '2-2', u: 2, t: 'قراءة الأعداد ١، ٢، ٣ وكتابتها', p: '٣٠–٣١', cards: ['vocab.number'], acts: ['write.1', 'write.2', 'write.3', 'listen.digit.2', 'listen.digit.3'], ch: 'writefree.2' },
+  { id: '2-3', u: 2, t: 'العددان ٤، ٥', p: '٣٢–٣٣', cards: ['num.4', 'num.5'], acts: ['count.4', 'count.5', 'listen.num.4', 'count.5', 'listen.num.5', 'count.4'], ch: 'countx.5' },
+  { id: '2-4', u: 2, t: 'قراءة العددين ٤، ٥ وكتابتهما', p: '٣٦–٣٧', acts: ['write.4', 'write.5', 'listen.digit.4', 'listen.digit.5'], ch: 'writefree.4' },
+  { id: '2-5', u: 2, t: 'أحلّ المسألة: أرسم صورة', p: '٣٨–٣٩', acts: ['build.3', 'build.5', 'build.2', 'build.4'], ch: 'build.1' },
+  { id: '2-6', u: 2, t: 'قراءة العدد صفر وكتابته', p: '٤٠–٤١', cards: ['num.0'], acts: ['count.0', 'write.0', 'count.2', 'count.0', 'listen.digit.0'], ch: 'countx.4' },
+  { id: 'u2', u: 2, t: 'تحدّي الوحدة الثانية', p: '٣٤–٣٥ و ٤٢–٤٤', challenge: true, acts: ['count.3', 'write.5', 'listen.digit.4', 'build.4', 'count.0', 'numcmp', 'numcmp', 'writefree.3'] },
+  { id: '3-1', u: 3, t: 'فوق، تحت', p: '٤٨–٤٩', cards: ['vocab.above', 'vocab.below'], acts: ['where.ab', 'where.ab', 'where.ab', 'where.ab'], ch: 'where.ab4' },
+  { id: '3-2', u: 3, t: 'أعلى، أوسط، أسفل', p: '٥٠–٥١', cards: ['vocab.top', 'vocab.middle', 'vocab.bottom'], acts: ['where.stack', 'where.stack', 'where.stack', 'where.stack'], ch: 'where.stack4' },
+  { id: '3-3', u: 3, t: 'قبل، بعد', p: '٥٢–٥٣', cards: ['vocab.before', 'vocab.after'], acts: ['where.line', 'where.line', 'where.line', 'where.line'], ch: 'where.line5' },
+  { id: '3-4', u: 3, t: 'تحديد الأنماط', p: '٥٦–٥٧', cards: ['vocab.pattern', 'vocab.unit'], acts: ['pattern.ab', 'pattern.aab', 'pattern.abb', 'pattern.ab'], ch: 'pattern.abc' },
+  { id: '3-5', u: 3, t: 'إنشاء الأنماط', p: '٥٨–٥٩', acts: ['pattern.next', 'pattern.create', 'pattern.next', 'pattern.create'], ch: 'pattern.abc' },
+  { id: '3-6', u: 3, t: 'أحلّ المسألة: أبحث عن نمط', p: '٦٠–٦١', acts: ['pattern.translate', 'pattern.translate', 'pattern.translate'], ch: 'pattern.create3' },
+  { id: 'u3', u: 3, t: 'تحدّي الوحدة الثالثة', p: '٥٤–٥٥ و ٦٢–٦٤', challenge: true, acts: ['where.ab', 'where.stack', 'where.line', 'pattern.aab', 'pattern.translate', 'pattern.abb', 'where.line5', 'pattern.create'] },
+  { id: '4-1', u: 4, t: 'الأعداد ٦، ٧، ٨', p: '٦٨–٦٩', cards: ['num.6', 'num.7', 'num.8'], acts: ['count.6', 'count.7', 'count.8', 'listen.num.7', 'count.8', 'listen.num.6'], ch: 'countx.8' },
+  { id: '4-2', u: 4, t: 'قراءة الأعداد ٦، ٧، ٨ وكتابتها', p: '٧٠–٧١', acts: ['write.6', 'write.7', 'write.8', 'listen.digit.7', 'listen.digit.8'], ch: 'writefree.7' },
+  { id: '4-3', u: 4, t: 'العددان ٩، ١٠', p: '٧٢–٧٣', cards: ['num.9', 'num.10'], acts: ['count.9', 'count.10', 'listen.num.9', 'count.10', 'listen.num.10', 'count.9'], ch: 'countx.10' },
+  { id: '4-4', u: 4, t: 'قراءة العددين ٩، ١٠ وكتابتهما', p: '٧٤–٧٥', acts: ['write.9', 'write.10', 'listen.digit.9', 'listen.digit.10'], ch: 'writefree.9' },
+  { id: '4-5', u: 4, t: 'أحلّ المسألة: أرسم صورة', p: '٧٨–٧٩', acts: ['build.9', 'build.8', 'build.10', 'build.7', 'build.6'], ch: 'build.10' },
+  { id: '4-6', u: 4, t: 'مقارنة الأعداد حتى ١٠', p: '٨٠–٨١', acts: ['cmp.mix10', 'cmp.mix10', 'cmp.mix10', 'numcmp10'], ch: 'numcmp10' },
+  { id: '4-7', u: 4, t: 'ترتيب الأعداد حتى ١٠', p: '٨٢–٨٣', cards: ['vocab.order'], acts: ['order.missing', 'order.tap', 'order.missing', 'order.tap'], ch: 'order.tap6' },
+  { id: '4-8', u: 4, t: 'العدد الترتيبي', p: '٨٤–٨٥', cards: ['vocab.ordinal'], acts: ['ordinal.5', 'ordinal.6', 'ordinal.8', 'ordinal.8'], ch: 'ordinal.10' },
+  { id: 'u4', u: 4, t: 'تحدّي الوحدة الرابعة', p: '٧٦–٧٧ و ٨٦–٨٨', challenge: true, acts: ['count.9', 'write.8', 'build.7', 'cmp.mix10', 'order.missing', 'ordinal.10', 'listen.digit.10', 'pattern.abb'] },
 ];
-const MATH_UNITS = { 1: { t: 'الوحدة ١: المقارنة والتصنيف', p: 'ص ٦–٢٣', cls: 'u1' }, 2: { t: 'الوحدة ٢: الأعداد حتى ٥', p: 'ص ٢٤–٤٣', cls: 'u2' }, 3: { t: 'الوحدة ٣: الموقع والنمط', p: 'ص ٤٤–٦٣', cls: 'u3' }, 4: { t: 'الوحدة ٤: الأعداد حتى ١٠', p: 'ص ٦٤–٨٧', cls: 'u4' } };
+const MATH_UNITS = { 1: { t: 'الوحدة ١: المقارنة والتصنيف', p: 'ص ٩–٢٤', cls: 'u1' }, 2: { t: 'الوحدة ٢: الأعداد حتى ٥', p: 'ص ٢٧–٤٤', cls: 'u2' }, 3: { t: 'الوحدة ٣: الموقع والنمط', p: 'ص ٤٧–٦٤', cls: 'u3' }, 4: { t: 'الوحدة ٤: الأعداد حتى ١٠', p: 'ص ٦٧–٨٨', cls: 'u4' } };
 let LESSONS = MATH_LESSONS, UNITS = MATH_UNITS;
+const ACTS = {}, NAMES = {}; // filled by the extension files: ACTS[name] = (parts, skill) => (stage, api) => …
 const SKILL_NAME = s => {
+  const X = NAMES[s.split('.')[0]]; if (X) return X(s.split('.'), s);
   if (s.startsWith('en:')) return EN_SKILL_NAME(s.slice(3));
   const [a, b, c] = s.split('.');
   const m = { 'sort.color': 'التصنيف حسب اللون', 'sort.shape': 'التصنيف حسب الشكل', 'sort.size': 'التصنيف حسب الحجم', 'sort.produce': 'تمثيل التصنيف', 'sort.two': 'التصنيف بخاصيتين', 'sort.color3': 'تصنيف بثلاث سلال', 'sort.twosize': 'لون وحجم', 'cmp.equal': 'يساوي', 'cmp.more': 'أكثر من', 'cmp.less': 'أقل من', 'cmp.equalbig': 'يساوي (أعداد أكبر)', 'cmp.mixbig': 'أكثر/أقل (أعداد أكبر)', 'listen.equal': 'كلمة يساوي', 'listen.more': 'كلمة أكثر من', 'listen.less': 'كلمة أقل من', numcmp: 'مقارنة عددين', numcmp10: 'مقارنة عددين حتى ١٠', 'cmp.mix10': 'مقارنة مجموعات حتى ١٠', 'where.ab': 'فوق وتحت', 'where.ab4': 'فوق وتحت (أصعب)', 'where.stack': 'أعلى وأوسط وأسفل', 'where.stack4': 'أعلى وأسفل (٤ أشياء)', 'where.line': 'قبل وبعد', 'where.line5': 'قبل وبعد (صف أطول)', 'pattern.ab': 'نمط أ ب', 'pattern.aab': 'نمط أ أ ب', 'pattern.abb': 'نمط أ ب ب', 'pattern.abc': 'نمط أ ب ج', 'pattern.next': 'إكمال النمط', 'pattern.create': 'إنشاء نمط', 'pattern.create3': 'إنشاء نمط من ٣', 'pattern.translate': 'عرض النمط بطريقة أخرى', 'order.tap': 'ترتيب الأعداد', 'order.tap6': 'ترتيب ٦ أعداد', 'order.missing': 'العدد المفقود' };
@@ -293,7 +299,7 @@ function srRecord(skill, ok) {
   if (ok) r.box = Math.min(5, r.box + 1); else { r.box = 1; r.wrong++; }
   r.due = S.session + GAP[r.box];
 }
-const subjOf = k => k.startsWith('en:') ? 'en' : 'math';
+const subjOf = k => k.startsWith('en:') ? 'en' : k.startsWith('sci:') ? 'sci' : 'math';
 function srPick(n, exclude = []) {
   const ids = Object.keys(S.sr).filter(k => !exclude.includes(k) && subjOf(k) === (S.subject || 'math'));
   if (!ids.length) return [];
@@ -308,7 +314,7 @@ document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { fx('ta
 
 function lessonState(i) {
   const L = LESSONS[i]; const st = S.lessons[L.id] || {};
-  const prev = i === 0 ? true : !!(S.lessons[LESSONS[i - 1].id] || {}).done;
+  const prev = i === 0 || L.free ? true : !!(S.lessons[LESSONS[i - 1].id] || {}).done;
   return { L, stars: st.best || 0, done: !!st.done, open: S.unlockAll || prev || st.done };
 }
 function goHome() {
@@ -379,7 +385,7 @@ function runSession(s) {
   SES = Object.assign(s, { pos: 0, mistakes: 0, graded: 0 });
   show('play'); nextStep();
 }
-$('#closeBtn').onclick = () => { fx('tap'); SES = null; goHome(); };
+$('#closeBtn').onclick = () => { fx('tap'); SES = null; $('#stage').innerHTML = ''; goHome(); };
 function nextStep() {
   if (!SES) return;
   const q = SES.queue;
@@ -389,7 +395,7 @@ function nextStep() {
   const stage = $('#stage'); stage.innerHTML = '';
   const api = {
     done: (m = 0) => {
-      if (!SES) return;
+      if (!SES || SES.queue[SES.pos] !== step) return;
       if (step.skill) { srRecord(step.skill, m === 0); SES.mistakes += Math.min(m, 3); SES.graded++; }
       save(); SES.pos++; setTimeout(nextStep, 650);
     },
@@ -401,7 +407,7 @@ function nextStep() {
   makeActivity(step.skill)(stage, api);
 }
 function finish() {
-  const s = SES; SES = null;
+  const s = SES; SES = null; $('#stage').innerHTML = '';
   if (s.cardsOnly) return goHome();
   const m = s.mistakes, g = Math.max(1, s.graded);
   const stars = m <= Math.ceil(g * .15) ? 3 : m <= Math.ceil(g * .5) ? 2 : 1;
@@ -470,6 +476,7 @@ const hit = (t, x, y) => { const r = t.getBoundingClientRect(); return x >= r.le
 
 /* ---------- activity factory ---------- */
 function makeActivity(skill) {
+  const X = ACTS[skill.split('.')[0]]; if (X) return X(skill.split('.'), skill);
   if (skill.startsWith('en:')) return makeEn(skill.slice(3));
   const [a, b, c] = skill.split('.');
   if (a === 'sort') return (st, api) => actSort(st, b, api);
@@ -498,7 +505,8 @@ ph('sort.two', 'ضَعْ ما يُشْبِهُ هذا الشَّكْلَ تَم�
 ph('sort.twosize', 'ضَعْ ما يُشْبِهُ هذا تَمامًا، في اللَّوْنِ والحَجْم، في سَلَّةِ الصَّح');
 function actSort(stage, by, api) {
   let bins = [], items = [], prompt = 'sort.' + by;
-  if (by === 'lettype') {
+  if (typeof by === 'object') ({ bins, items, prompt } = by);
+  else if (by === 'lettype') {
     prompt = 'en.lettype';
     bins = [{ key: 'short', html: linesIcon(16, 26) + '<small>short</small>' }, { key: 'tall', html: linesIcon(6, 26) + '<small>tall</small>' }, { key: 'tail', html: linesIcon(16, 36) + '<small>tail</small>' }];
     const pickT = t => shuffle(ABC.filter(c => LETTER_TYPE(c) === t)).slice(0, 2);
@@ -546,15 +554,15 @@ function actSort(stage, by, api) {
   let sel = null, left = items.length, m = 0;
   const binEls = bins.map(b => { const be = el('div', 'bin'); be.dataset.key = b.key; be.innerHTML = `<div class="lab">${b.html}</div><div class="in"></div>`; binsEl.append(be); return be; });
   const place = (node, be) => {
-    if (node.dataset.key !== be.dataset.key) { wrong(node); m++; if (sel) { sel.classList.remove('sel'); sel = null; } return false; }
-    fx('pop'); node.style.transform = ''; node.classList.remove('sel', 'drag', 'back'); node.dataset.locked = 1;
+    if (node.dataset.key !== be.dataset.key) { wrong(node); m++; if (by.onWrong) by.onWrong(node.dataset.say); if (sel) { sel.classList.remove('sel'); sel = null; } return false; }
+    fx('pop'); if (node.dataset.say) say(node.dataset.say); node.style.transform = ''; node.classList.remove('sel', 'drag', 'back'); node.dataset.locked = 1;
     be.querySelector('.in').append(node); left--; sel = null;
     if (left === 0) { praise(); api.done(m); }
     return true;
   };
   shuffle(items).forEach(it => {
-    const n = el('div', 'it' + (it.small ? ' sm' : ''), it.html); n.dataset.key = it.key; tray.append(n);
-    dragTap(n, '.bin', be => place(n, be), () => { fx('tap'); if (sel) sel.classList.remove('sel'); sel = n; n.classList.add('sel'); });
+    const n = el('div', 'it' + (it.small ? ' sm' : ''), it.html); n.dataset.key = it.key; if (it.say) n.dataset.say = it.say; tray.append(n);
+    dragTap(n, '.bin', be => place(n, be), () => { fx('tap'); if (it.say) say(it.say); if (sel) sel.classList.remove('sel'); sel = n; n.classList.add('sel'); });
   });
   binEls.forEach(be => be.addEventListener('click', () => { if (sel) place(sel, be); }));
 }
@@ -716,6 +724,8 @@ function spline(pts, step = 1.6) {
   }
   out.push(pts[pts.length - 1]); return out;
 }
+const twoDigits = (t, u) => [...DIGIT_PATHS[t].map(st => st.map(([x, y]) => [x - (t === 1 ? 23 : 21), y])), ...DIGIT_PATHS[u].map(st => st.map(([x, y]) => [x + (t === 1 ? 14 : 20), y + (u === 0 ? 4 : 0)]))]; // tens on the left, units on the right
+for (let n = 11; n <= 20; n++) DIGIT_PATHS[n] = twoDigits(Math.floor(n / 10), n % 10);
 const TPL = {}; for (const d in DIGIT_PATHS) TPL[d] = DIGIT_PATHS[d].map(st => spline(st));
 function arrowHeads(pts) {
   if (pts.length < 6) return '';
@@ -824,8 +834,8 @@ function freeMatch(user, tpl) {
 }
 
 /* ---------- 5) listen & choose (اسمع واختر) ---------- */
-for (let n = 1; n <= 10; n++) ph('listen.num.' + n, 'أَيْنَ الصّورَةُ الّتي فيها ' + WORDS[n] + '؟');
-for (let n = 0; n <= 10; n++) ph('listen.digit.' + n, 'أَيْنَ العَدَدُ ' + WORDS[n] + '؟');
+for (let n = 1; n <= 20; n++) ph('listen.num.' + n, 'أَيْنَ الصّورَةُ الّتي فيها ' + WORDS[n] + '؟');
+for (let n = 0; n <= 20; n++) ph('listen.digit.' + n, 'أَيْنَ العَدَدُ ' + WORDS[n] + '؟');
 ph('listen.equal', 'أَيْنَ الصّورَةُ الّتي فيها التُّفّاحُ يُساوي الكُمَّثْرى؟');
 ph('listen.more', 'أَيْنَ الصّورَةُ الّتي فيها التُّفّاحُ أَكْثَرُ مِنَ الكُمَّثْرى؟');
 ph('listen.less', 'أَيْنَ الصّورَةُ الّتي فيها التُّفّاحُ أَقَلُّ مِنَ الكُمَّثْرى؟');
@@ -833,12 +843,12 @@ function actListen(stage, kind, arg, api) {
   let m = 0, id, opts = [];
   if (kind === 'num') {
     const n = +arg; id = 'listen.num.' + n; const e = pick(KINDS).e;
-    const near = n > 5 ? [n - 2, n - 1, n + 1, n + 2].filter(x => x >= 1 && x <= 10) : [1, 2, 3, 4, 5].filter(x => x !== n);
+    const near = n > 10 ? [n - 2, n - 1, n + 1, n + 2].filter(x => x > 10 && x <= 20) : n > 5 ? [n - 2, n - 1, n + 1, n + 2].filter(x => x >= 1 && x <= 10) : [1, 2, 3, 4, 5].filter(x => x !== n);
     const vals = [n, ...shuffle(near).slice(0, 2)];
-    opts = vals.map(v => ({ ok: v === n, html: `<div class="em">${e.repeat(v)}</div>`, v }));
+    opts = vals.map(v => ({ ok: v === n, html: v > 10 ? tenFrames(v, e, true) : `<div class="em">${e.repeat(v)}</div>`, v }));
   } else if (kind === 'digit') {
     const n = +arg; id = 'listen.digit.' + n;
-    const near = n > 5 ? [6, 7, 8, 9, 10, 1, 4].filter(x => x !== n) : [0, 1, 2, 3, 4, 5].filter(x => x !== n && (x !== 0 || S.sr['count.0']));
+    const near = n > 10 ? [11, 12, 13, 14, 15, 16, 17, 18, 19, 20].filter(x => x !== n) : n > 5 ? [6, 7, 8, 9, 10, 1, 4].filter(x => x !== n) : [0, 1, 2, 3, 4, 5].filter(x => x !== n && (x !== 0 || S.sr['count.0']));
     const vals = [n, ...shuffle(near).slice(0, 2)];
     opts = vals.map(v => ({ ok: v === n, html: AR(v), cls: 'dgt', v }));
   } else {
@@ -1440,7 +1450,7 @@ const EN_LESSONS = [
 ];
 const EN_UNITS = { 0: { t: 'Introduction', p: 'ص 2–3', cls: 'e0' }, 1: { t: 'Unit 1: My Friends', p: 'ص 4–11', cls: 'e1' }, 2: { t: 'Unit 2: My Body', p: 'ص 12–19', cls: 'e2' }, 3: { t: 'Unit 3: My Family', p: 'ص 20–27', cls: 'e3' }, 4: { t: 'Unit 4: How Old Are You?', p: 'ص 28–35', cls: 'e4' }, 5: { t: "Unit 5: What's This? What's That?", p: 'ص 36–43', cls: 'e5' }, 6: { t: 'Phonics Practice', p: 'ص 44–50', cls: 'e6' } };
 const SUBJECTS = {
-  math: { name: 'الرياضيات', icon: '🔢', title: 'رياضيات أولى', sub: 'الصف الأول، الفصل الدراسي الأول', lessons: MATH_LESSONS, units: MATH_UNITS, note: 'الدروس تنفتح بالترتيب. كل درس مكتوب عليه صفحاته في كتاب الطالب (طبعة ١٤٤٤هـ).' },
+  math: { name: 'الرياضيات', icon: '🔢', title: 'رياضيات أولى', sub: 'الصف الأول، الفصل الدراسي الأول', lessons: MATH_LESSONS, units: MATH_UNITS, note: 'الدروس تنفتح بالترتيب. كل درس مكتوب عليه صفحاته في كتاب الطالب (طبعة ١٤٤٨هـ).' },
   en: { name: 'English', icon: '🔤', title: 'We Can! 1', sub: 'كتاب الطالب، الجزء الأول', lessons: EN_LESSONS, units: EN_UNITS, note: 'الدروس تنفتح بالترتيب. كل درس مكتوب عليه صفحاته في كتاب We Can! 1 (الجزء الأول).' },
 };
 function setSubject(k) { if (!SUBJECTS[k]) k = 'math'; S.subject = k; LESSONS = SUBJECTS[k].lessons; UNITS = SUBJECTS[k].units; }
@@ -1459,6 +1469,7 @@ function actCards(stage, list, api) {
     const nx = el('button', 'go', i < list.length - 1 ? 'التالي ‹' : 'هيا نلعب ‹');
     nx.onclick = () => { fx('tap'); i++; if (i >= list.length) { api.done(0); } else render(); };
     box.append(cv, nav); nav.append(nx);
+    if (c.mount) c.mount(cv.querySelector('.vis'));
     speak();
   };
   render();
@@ -1530,9 +1541,10 @@ function parentPanel() {
   if ($('#pinst')) $('#pinst').onclick = () => installEvt.prompt();
   renderRecList();
 }
+const REC_GROUPS = [];
 function renderRecList() {
   const list = $('#recList'); if (!list) return;
-  const groups = [['الإنجليزي: الكلمات والحروف', k => /^en\.(w|l)\./.test(k)], ['الإنجليزي: المعاني بالعربي', k => /^en\.a\./.test(k)], ['الإنجليزي: الأسئلة والجمل', k => /^en\.(q|s)\./.test(k)], ['أساسية', k => /^(n\.|praise|retry|welcome|lesson|lock|cards)/.test(k)], ['البطاقات', k => /^c\./.test(k)], ['التعليمات', k => /^(sort|cmp|trace|build|numcmp|count\.(which|zero|only)|listen)/.test(k)], ['العدّ', k => /^count\.q/.test(k)]];
+  const groups = [...REC_GROUPS, ['الإنجليزي: الكلمات والحروف', k => /^en\.(w|l)\./.test(k)], ['الإنجليزي: المعاني بالعربي', k => /^en\.a\./.test(k)], ['الإنجليزي: الأسئلة والجمل', k => /^en\.(q|s|listen|reply|yesno|letter$|next|match|first|lettype)/.test(k)], ['أساسية', k => /^(n\.|praise|retry|welcome|lesson|lock|cards)/.test(k)], ['البطاقات', k => /^c\./.test(k)], ['التعليمات', k => /^(sort|cmp|trace|build|numcmp|count\.(which|zero|only)|listen)/.test(k)], ['العدّ', k => /^count\.q/.test(k)]];
   list.innerHTML = '';
   const canRec = !!(navigator.mediaDevices && window.MediaRecorder);
   if (!canRec) list.append(el('div', 'note', 'التسجيل غير متاح في هذا المتصفح.'));
@@ -1572,11 +1584,15 @@ async function recordPhrase(k, btn) {
   } catch (e) { btn.textContent = 'المايك مرفوض'; }
 }
 
+/* ---------- extension files ---------- */
+(window.EXT || []).forEach(f => f({ $, el, AR, rnd, pick, shuffle, wait, icon, WORDS, WORDS_PLAIN, S, COLORS, KINDS, SHAPES, THINGS, ph, say, PH, fx, CARDS, tenFrames, ACTS, NAMES, askBar, praise, wrong, actSort, actTrace, actCards, dragTap,
+  MATH_LESSONS, MATH_UNITS, SUBJECTS, EN_LESSONS, EN_UNITS, VOCAB, EV, REPLY, EPIC, picHtml, enTxt, enAsk, actEnPick, EL, EN_FONT, ABC, EN_LETTER_WORD, recGroups: REC_GROUPS }));
+
 /* ---------- start ---------- */
 setSubject(S.subject || 'math');
 $('#startPet').innerHTML = gazelle(petLevel());
 $('#goBtn').onclick = () => { audioInit(); say('welcome'); goHome(); };
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__app = { S, get LESSONS() { return LESSONS; }, makeActivity, TPL, PH, gazelle, startLesson, goHome, setSubject }; // used by the automated tests
+window.__app = { S, get LESSONS() { return LESSONS; }, makeActivity, TPL, PH, CARDS, SUBJECTS, SKILL_NAME, gazelle, startLesson, goHome, setSubject }; // used by the automated tests
 })();
