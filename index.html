@@ -351,7 +351,22 @@ td:last-child{text-align:left;white-space:nowrap}
 .cnt{display:flex;flex-wrap:wrap;gap:10px;align-content:center;justify-content:center;padding:14px;min-height:220px;direction:ltr}.cnt.bed{align-content:flex-end;border-bottom:34px solid #B98352;background:#FFE9EE}.mk1{font-size:52px;line-height:1.1;position:relative;transition:transform .7s cubic-bezier(.4,0,1,1),opacity .7s}.mk1.fall{transform:translateY(160px) rotate(140deg);opacity:0}
 .mk1 .bd{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--blue);color:#fff;font-size:15px;font-weight:800;display:grid;place-items:center}.clap{transform:scale(1.12)}
 .dots{display:grid;grid-template-columns:repeat(6,1fr);gap:26px 8px;direction:ltr;margin:auto 0;background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:34px 14px;justify-items:center}.dt{width:44px;height:44px;border-radius:22px;background:#DDE6F5}.dt.on{background:var(--blue)}
+/* لغتي والدراسات الإسلامية */
+.segb{flex-direction:column;gap:0;height:62px;font-size:clamp(11.5px,3.4vw,16px);line-height:1.3}
+.a0 .num{background:#E1F5F8;color:#13798a}.a1 .num{background:#EAF6D8;color:#55801a}.a2 .num{background:#E4EDFC;color:#2b62b8}.a3 .num{background:#FDE7E5;color:#b8433a}.i1 .num,.i3 .num{background:#E3F6EF;color:#178a67}.i2 .num{background:#FFF4DC;color:#8a6100}
+.qbody{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;justify-content:center}
+.tk{line-height:1.25;display:block;text-align:center}.look{flex-direction:column;gap:6px;text-align:center;font-size:26px;line-height:1.6;min-height:96px;justify-content:center;transition:background .2s}.look.good{background:var(--okSoft)}.judge{flex:1;max-height:320px;width:100%}
+.opt b{font-size:clamp(17px,4.8vw,24px);line-height:1.5;font-weight:700;text-align:center}.opt.tiny b{font-size:clamp(26px,8vw,40px)}.ans .tk{font-size:26px!important}.ans b{font-size:20px;color:var(--ink)}
+.replies{display:flex;flex-direction:column;gap:12px}.reply.ar{text-align:right;position:relative;transition:background .2s}.reply.ar .tk{flex:none;width:52px}.reply.ar b{flex:1;font-weight:700;font-size:20px;line-height:1.6}.reply.ar.good{background:var(--okSoft);box-shadow:inset 0 0 0 3px var(--ok)}
+.page{flex:1;max-height:460px;border-radius:30px;background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}.page .pe{font-size:72px;line-height:1.2}.page .pt{width:auto;height:auto;display:block;color:var(--ink);font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.8;text-align:center}
+.pairs.rtl,.sline.rtl{direction:rtl}.pairs.rtl .pw{font-size:clamp(17px,4.8vw,21px);line-height:1.45}.pairs.rtl .pw .tk{font-size:min(46px,10vw)!important}.pairs.rtl .pw b{font-weight:700;text-align:center}.sline.rtl .wd,.lt{font-family:var(--font);line-height:1.6}
+.opts.grid{grid-auto-rows:1fr}.opts.grid .opt,.qbody .opts .opt{min-height:112px}.opt,.reply{position:relative}.opt .bd,.reply .bd{position:absolute;top:-6px;inset-inline-start:-6px;width:32px;height:32px;border-radius:16px;background:var(--blue);color:#fff;font:800 18px/32px var(--font);text-align:center}
+.tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:84px}.lt{min-width:58px;min-height:78px;padding:4px 12px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:40px;font-weight:700;color:var(--ink);display:grid;place-items:center}.lt.blank{background:transparent;box-shadow:none;border:3px dashed #C7C7CC}.lt.cur{border-color:var(--blue);background:var(--skySoft)}.lt.good{background:var(--okSoft);box-shadow:inset 0 0 0 3px var(--ok)}
+.joined{align-self:center;font-size:52px;font-weight:800;line-height:1.5;min-height:80px}.joined em,.cardv .word em{font-style:normal;color:var(--red)}.vw{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.vw .lt{font-size:50px;min-height:110px}
+.ayah{display:block;font:700 clamp(25px,7vw,34px)/2.1 "KFGQPC HAFS Uthmanic Script","Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif;color:#146B4C;text-align:center}.cardv .word .ayah{font-size:clamp(26px,7.4vw,36px)}.ayah+small{display:block;font-size:15px;color:var(--ink2);text-align:center}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.memo span{min-height:92px;border-radius:22px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:50px;line-height:1.2}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:700px){.opts.grid{gap:8px}.opts.grid .opt{min-height:0;padding:6px}.pairs.rtl .pcol{gap:8px}}
 @media (max-height:640px){.it{width:70px;height:70px;font-size:42px}.bin{min-height:130px}.dg{width:76px;height:76px;font-size:42px}.opt{min-height:120px}}
 </style>
 </head>
@@ -429,6 +444,9 @@ td:last-child{text-align:left;white-space:nowrap}
 <script src="math2.js"></script>
 <script src="science.js"></script>
 <script src="english2.js"></script>
+<script src="kit.js"></script>
+<script src="lughati.js"></script>
+<script src="islamic.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

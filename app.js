@@ -104,6 +104,7 @@ ph('welcome', 'أَهْلًا! أنا غَزال. هَيّا نَلْعَبُ و
 ph('lesson.done', 'أَحْسَنْت! انْتَهى الدَّرْس');
 ph('trace.start', 'ابْدَأْ مِنَ النُّقْطَةِ الحَمْراءِ، وامْشِ مَعَ الأَسْهُم');
 ph('trace.faint', 'اكْتُبِ الرَّقْمَ مَرَّةً ثانِيَة');
+ph('trace.again', 'مَرَّةً ثانِيَة، بِدونِ أَسْهُم');
 ph('trace.free', 'اكْتُبِ الرَّقْمَ وَحْدَك');
 ph('trace.zero', 'الصِّفْرُ نُقْطَة. المِسِ النُّقْطَة');
 ph('cards.next', 'اضْغَطْ على السَّهْمِ لِلْبِطاقَةِ التّالِيَة');
@@ -119,8 +120,10 @@ const loadVoices = () => {
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
 const REC = {}; // id -> object URL (parent recordings)
+const SILENT = {}; // Quran verses are never read by the synthetic voice: id -> phrase said instead, unless a parent recorded the verse
 let curAudio = null;
 function say(id, opts = {}) {
+  if (SILENT[id] && !REC[id]) id = SILENT[id];
   const text = PH[id] || id;
   stopVoice();
   duckMusic(true);
@@ -299,7 +302,7 @@ function srRecord(skill, ok) {
   if (ok) r.box = Math.min(5, r.box + 1); else { r.box = 1; r.wrong++; }
   r.due = S.session + GAP[r.box];
 }
-const subjOf = k => k.startsWith('en:') ? 'en' : k.startsWith('sci:') ? 'sci' : 'math';
+const subjOf = k => (k.match(/^(en|sci|ar|isl):/) || [0, 'math'])[1];
 function srPick(n, exclude = []) {
   const ids = Object.keys(S.sr).filter(k => !exclude.includes(k) && subjOf(k) === (S.subject || 'math'));
   if (!ids.length) return [];
@@ -737,7 +740,9 @@ function arrowHeads(pts) {
   });
   return out.join('');
 }
+const GLYPHS = {}; // Arabic letters and lines, filled by lughati.js
 function glyphInfo(d) {
+  if (GLYPHS[d]) return GLYPHS[d];
   if (typeof d === 'number') return { label: AR(d), word: WORDS[d], sayId: 'n.' + d };
   return { label: d, word: EN_LETTER_WORD[d.toLowerCase()], sayId: 'en.l.' + d, lines: true, en: true };
 }
@@ -745,8 +750,8 @@ function actTrace(stage, d, stages, api) {
   let m = 0, si = 0, k = 0;
   const strokes = TPL[d], G = glyphInfo(d);
   const first = stages[0] === 3 ? 'trace.free' : 'trace.start';
-  askBar(stage, d === 0 ? 'trace.zero' : first, d === 0 ? 'الصفر نقطة: المس النقطة' : stages[0] === 3 ? 'اكتب الرقم ' + AR(d) + ' وحدك' : G.en ? 'ابدأ من النقطة الحمراء، واكتب الحرف على الأسطر' : 'ابدأ من النقطة الحمراء');
-  if (G.en) setTimeout(() => say(G.sayId), 2600);
+  askBar(stage, d === 0 ? 'trace.zero' : first, d === 0 ? 'الصفر نقطة: المس النقطة' : stages[0] === 3 ? 'اكتب الرقم ' + AR(d) + ' وحدك' : G.en ? 'ابدأ من النقطة الحمراء، واكتب الحرف على الأسطر' : G.ask ? G.ask : 'ابدأ من النقطة الحمراء');
+  if (G.en || G.ask) setTimeout(() => { if (stage.isConnected && si === 0 && !done.length) say(G.sayId); }, G.en ? 2600 : 4200);
   const area = el('div', 'area'); stage.append(area);
   const wrap = el('div', 'tracewrap'); area.append(wrap);
   const model = el('div', 'model', `<div class="d"${G.en ? ' dir="ltr" style="font-family:-apple-system,Roboto,sans-serif"' : ''}>${G.label}</div><div class="w"${G.en ? ' dir="ltr"' : ''}>${G.word}</div><div class="steps">${stages.map(() => '<i></i>').join('')}</div>`);
@@ -783,7 +788,7 @@ function actTrace(stage, d, stages, api) {
     fx('ok'); si++; k = 0;
     model.querySelectorAll('.steps i').forEach((x, j) => x.classList.toggle('on', j < si));
     if (si >= stages.length) { praise(); ro.disconnect(); api.done(Math.min(m, 3)); return; }
-    setTimeout(() => { done = []; ink(); drawGuide(); say('trace.faint'); }, 700);
+    setTimeout(() => { done = []; ink(); drawGuide(); say(G.en || G.ask ? 'trace.again' : 'trace.faint'); }, 700);
   };
   const TOL = 11;
   cv.addEventListener('pointerdown', e => {
@@ -1585,8 +1590,10 @@ async function recordPhrase(k, btn) {
 }
 
 /* ---------- extension files ---------- */
-(window.EXT || []).forEach(f => f({ $, el, AR, rnd, pick, shuffle, wait, icon, WORDS, WORDS_PLAIN, S, COLORS, KINDS, SHAPES, THINGS, ph, say, PH, fx, CARDS, tenFrames, ACTS, NAMES, askBar, praise, wrong, actSort, actTrace, actCards, dragTap,
-  MATH_LESSONS, MATH_UNITS, SUBJECTS, EN_LESSONS, EN_UNITS, VOCAB, EV, REPLY, EPIC, picHtml, enTxt, enAsk, actEnPick, EL, EN_FONT, ABC, EN_LETTER_WORD, recGroups: REC_GROUPS }));
+const API = { $, el, AR, rnd, pick, shuffle, wait, icon, WORDS, WORDS_PLAIN, S, COLORS, KINDS, SHAPES, THINGS, ph, say, PH, fx, CARDS, tenFrames, ACTS, NAMES, askBar, praise, wrong, actSort, actTrace, actCards, dragTap,
+  MATH_LESSONS, MATH_UNITS, SUBJECTS, EN_LESSONS, EN_UNITS, VOCAB, EV, REPLY, EPIC, picHtml, enTxt, enAsk, actEnPick, EL, EN_FONT, ABC, EN_LETTER_WORD, recGroups: REC_GROUPS, TPL, GLYPHS, spline, SILENT };
+(window.EXT || []).forEach(f => f(API));
+{ const o = {}; ['ar', 'isl', 'math', 'sci', 'en'].forEach(k => { if (SUBJECTS[k]) { o[k] = SUBJECTS[k]; delete SUBJECTS[k]; } }); Object.assign(SUBJECTS, o); } // tab order
 
 /* ---------- start ---------- */
 setSubject(S.subject || 'math');
